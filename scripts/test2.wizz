@@ -1,0 +1,7 @@
+static class test;
+
+int main() {
+	print "hello world";
+	string s = "asd";
+	print s;
+}

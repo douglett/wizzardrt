@@ -167,7 +167,7 @@ void doug2() {
 void parsetest() {
 	int ok = 0;
 	Tokenizer tok;
-	ok = tok.tokenize("scripts/test.wizz");
+	ok = tok.tokenize("scripts/test2.wizz");
 	tok.show();
 	if (!ok) return;
 
@@ -185,9 +185,14 @@ void parsetest() {
 
 int main() {
 	printf("hello world\n");
+	
+	try {
+		// test1();
+		// doug1();
+		// doug2();
 
-	// test1();
-	// doug1();
-	// doug2();
-	parsetest();
+		parsetest();
+	} catch(exception& e) {
+		cout << e.what() << endl;
+	}
 }
