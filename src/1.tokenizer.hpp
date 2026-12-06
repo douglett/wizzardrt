@@ -80,7 +80,7 @@ struct Tokenizer {
 		// errormsg = msg + " (line-" + to_string(tok.linepos()) + " @ '" + tok.peek() + "')";
 		errormsg = msg;
 		if (loglevel >= 1)
-			fprintf(stderr, "[Tokenizer] error: %s\n", errormsg.c_str());
+			fprintf(stderr, "[Tokenizer] Error: %s\n", errormsg.c_str());
 		return false;
 	}
 	void show() {

@@ -18,6 +18,8 @@ void parsetest() {
 	if (!ok) return;
 
 	Runtime r;
+	ok = r.init();
+	if (!ok) return;
 	ok = r.call("test", "main");
 }
 
@@ -25,10 +27,6 @@ void parsetest() {
 int main() {
 	printf("hello world\n");
 	try {
-		// test1();
-		// doug1();
-		// doug2();
-
 		parsetest();
 	} catch(exception& e) {
 		cout << e.what() << endl;

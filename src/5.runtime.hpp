@@ -5,11 +5,13 @@
 struct Runtime {
 	struct Instance  { string name; map<string, Val> members; };
 	struct Frame     { map<string, Val> dims; };
+	const LOG_LEVEL loglevel = LOG_INFO;
 	vector<Instance> staticinstance;
 	Frame globals;
 	vector<Frame> stackframe;
 
-	Runtime() {
+	int init() {
+		int errors = 0;
 		for (const auto& cl : wizclass) {
 			// create static instance
 			auto& self = staticinstance.emplace_back();
@@ -20,13 +22,16 @@ struct Runtime {
 				auto& global = globals.dims[dim.name];
 				if      (dim.type == "int"   )  global =  0;
 				else if (dim.type == "string")  global = "";
+				else    log(LOG_ERROR, format("init error in '{}': unknown type '{}'", self.name, dim.type)), errors++;
 				if (dim.expr) {
 					auto val = rexpr(dim.expr.value());
 					setglobal(dim.name, val);
 				}
 			}
 		}
-		printf("::init OK!\n");
+		if (errors)  log(LOG_ERROR, format("{} errors found", errors));
+		else         log(LOG_INFO, "init OK!");
+		return errors == 0;
 	}
 
 	// === Memory ===
@@ -34,31 +39,31 @@ struct Runtime {
 	Frame& frametop() {
 		if (stackframe.size())
 			return stackframe.back();
-		throw out_of_range("frametop");
+		throw error("frametop", "stackframe empty");
 	}
 	Val& setlocal (const string& name, Val& val) {
 		auto& dim = frametop().dims[name];
 		if (dim.index() != val.index())
-			throw runtime_error("setlocal: type mismatch");
+			throw error("setlocal", "type mismatch");
 		dim = val;
 		return dim;
 	}
 	Val& getlocal (const string& name) {
 		if (frametop().dims.count(name))
 			return frametop().dims.at(name);
-		throw out_of_range("missing local: '" + name + "'");
+		throw error("getlocal", "missing local '" + name + "'");
 	}
 	Val& setglobal(const string& name, Val& val) {
 		auto& dim = globals.dims[name];
 		if (dim.index() != val.index())
-			throw runtime_error("setglobal: type mismatch");
+			throw error("setglobal", "type mismatch");
 		dim = val;
 		return dim;
 	}
 	Val& getglobal(const string& name) {
 		if (globals.dims.count(name))
 			return globals.dims.at(name);
-		throw out_of_range("missing global: '" + name + "'");
+		throw error("getglobal", "missing global '" + name + "'");
 	}
 	Val& getvar   (const Variable& var) {
 		return var.global ? getglobal(var.name) : getlocal(var.name);
@@ -73,14 +78,14 @@ struct Runtime {
 		for (const auto& cl : wizclass)
 			if (cl.name == name)
 				return cl;
-		throw out_of_range("missing class AST: " + name);
+		throw error("findclass", "missing class AST: " + name);
 	}
 	const Func& findfunc(const string& classname, const string& funcname) const {
 		auto& cl = findclass(classname);
 		for (auto& fn : cl.functions)
 			if (fn.name == funcname)
 				return fn;
-		throw out_of_range("missing function AST: " + classname + "::" + funcname);
+		throw error("findfunc", "missing function AST: " + classname + "::" + funcname);
 	}
 
 	int call(const string& classname, const string& funcname) {
@@ -117,6 +122,7 @@ struct Runtime {
 			auto& local = frametop().dims[dim->name];
 			if      (dim->type == "int"   )  local =  0;
 			else if (dim->type == "string")  local = "";
+			else    throw error("rstmt::dim_local", "unknown type '" + dim->type + "'");
 			if (dim->expr) {
 				auto val = rexpr(dim->expr.value());
 				setlocal(dim->name, val);
@@ -148,7 +154,7 @@ struct Runtime {
 				}
 			return;
 		}
-		throw runtime_error("rstmt: " + to_string(st.index()));
+		throw error("rstmt", "unknown statement " + to_string(st.index()));
 	}
 
 	// --- run expressions ---
@@ -179,19 +185,30 @@ struct Runtime {
 			else if (op->op ==  "+s")  return get<string>(l)  + get<string>(r);
 			else if (op->op == "==s")  return get<string>(l) == get<string>(r);
 		}
-		throw runtime_error("rexpr: error in type " + to_string(ex.index()));
+		throw error("rexpr", "error in type " + to_string(ex.index()));
 	}
 
 	string tostring(const Val& val) {
 		if      (auto* i = get_if<int   >(&val))  return to_string(*i);
 		else if (auto* d = get_if<double>(&val))  return to_string(*d);
 		else if (auto* s = get_if<string>(&val))  return *s;
-		throw runtime_error("tostring");
+		throw error("tostring", "unknown type");
 	}
 
 	bool truthy(const Val& val) {
 		if      (auto* i = get_if<int   >(&val))  return *i;
 		else if (auto* d = get_if<double>(&val))  return *d;
-		throw runtime_error("truthy: unknown conversion");
+		throw error("truthy", "unknown conversion");
+	}
+
+	// === Helpers ===
+
+	int log(LOG_LEVEL level, const string& msg) {
+		if (loglevel >= level)
+			printf("[Runtime] %s\n", msg.c_str());
+		return true;
+	}
+	runtime_error error(const string& type, const string& msg) const {
+		return runtime_error("[Runtime] Error " + type + ": " + msg);
 	}
 };

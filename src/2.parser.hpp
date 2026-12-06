@@ -166,7 +166,7 @@ struct Parser {
 		return true;
 	}
 	int error(const string& type, const string& msg) {
-		throw runtime_error("[Parser] " + type + ": " + msg 
+		throw runtime_error("[Parser] Error " + type + ": " + msg 
 			+ "\n\t\tline-" + to_string(tok.linepos()) 
 			+ " @ '" + tok.peek() + "'" );
 		return false;
