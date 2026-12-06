@@ -4,5 +4,5 @@ int main() {
 	print "hello world";
 	string s = "asd";
 	print s;
-	fart f;
+	// fart f;
 }

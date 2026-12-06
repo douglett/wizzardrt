@@ -44,7 +44,7 @@ struct Parser {
 			return false;
 		// create object
 		auto& func = functions.emplace_back();
-		func.type  = presult.at(1);
+		func.type  = presult.at(0);
 		func.name  = presult.at(1);
 		require(")");
 		// function body

@@ -31,12 +31,14 @@ struct Validate {
 		for (auto& dim : cl.members) {
 			if (contains(statics, dim.name))
 				error("vclass", "duplicate static member: " + dim.name);
+			vtype(dim.type);
 			statics.push_back(dim.name);
 		}
 		// define functions
 		for (auto& func : cl.functions) {
 			if (contains(functions, func.name))
 				error("vclass", "duplicate function: " + func.name);
+			vtype(func.type);
 			functions.push_back(func.name);
 			vfunction(func);
 		}
@@ -55,6 +57,7 @@ struct Validate {
 				vexpression(ex);
 		// Dim
 		else if (auto* dim = get_if<Dim>(&st))
+			vtype(dim->type),
 			locals.push_back(dim->name);
 		// Let
 		else if (auto* let = get_if<Let>(&st))
@@ -79,6 +82,15 @@ struct Validate {
 			var.global = true;
 		else
 			error("vvariable", "undefined variable: " + var.name);
+	}
+
+	void vtype(const string& type) {
+		// basic types
+		if      (type == "int") ;
+		else if (type == "string") ;
+		// user types
+		// unknown
+		else    error("vtype", "unknown type '" + type + "'");
 	}
 
 	// === Helpers ===
