@@ -29,9 +29,9 @@ struct Runtime {
 				}
 			}
 		}
-		if (errors)  log(LOG_ERROR, format("{} errors found", errors));
-		else         log(LOG_INFO, "init OK!");
-		return errors == 0;
+		if (errors)
+			throw error("init", format("{} errors found", errors));
+		return log(LOG_INFO, "init OK!"), true;
 	}
 
 	// === Memory ===

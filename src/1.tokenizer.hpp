@@ -5,7 +5,7 @@ struct Tokenizer {
 	struct Tok { string str; int lpos; int hpos; };
 	const LOG_LEVEL loglevel = LOG_INFO;
 	const Tok TOK_EOF = { "$EOF", -1, -1 };
-	const int flag_eol = 0;
+	const int flag_eol = 0, flag_throwerror = 1;;
 	const string lcomment = "//";
 	vector<Tok> tok;
 	vector<string> presult;
@@ -79,7 +79,9 @@ struct Tokenizer {
 	int error(const string& msg) {
 		// errormsg = msg + " (line-" + to_string(tok.linepos()) + " @ '" + tok.peek() + "')";
 		errormsg = msg;
-		if (loglevel >= 1)
+		if (flag_throwerror)
+			throw runtime_error("[Tokenizer] Error: " + errormsg);
+		else if (loglevel >= LOG_ERROR)
 			fprintf(stderr, "[Tokenizer] Error: %s\n", errormsg.c_str());
 		return false;
 	}

@@ -4,6 +4,7 @@
 // === Validate code structure & types ===
 struct Validate {
 	const LOG_LEVEL loglevel = LOG_TRACE;
+	const int flag_throwerror = 1;
 	vector<string> classes, functions, statics, locals;
 	int errors = 0;
 
@@ -15,6 +16,8 @@ struct Validate {
 			vclass(cl);
 		if (errors == 0)
 			return log(LOG_INFO, "Successful!"), true;
+		else if (flag_throwerror)
+			throw runtime_error(format("[Validate] {} errors found.", errors));
 		else
 			return log(LOG_INFO, format("{} errors found.", errors)), false;
 	}

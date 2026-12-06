@@ -3,32 +3,28 @@ using namespace std;
 
 
 void parsetest() {
-	int ok = 0;
-	Tokenizer tok;
-	ok = tok.tokenize("scripts/test2.wizz");
-	tok.show();
-	if (!ok) return;
+	try {
+		Tokenizer tok;
+		tok.tokenize("scripts/test2.wizz");
+		tok.show();
 
-	Parser p(tok);
-	ok = p.parse();
-	Show().all();
-	if (!ok) return;
+		Parser p(tok);
+		p.parse();
+		Show().all();
 
-	ok = Validate().all();
-	if (!ok) return;
+		Validate().all();
 
-	Runtime r;
-	ok = r.init();
-	if (!ok) return;
-	ok = r.call("test", "main");
+		Runtime r;
+		r.init();
+		r.call("test", "main");
+	} catch(exception& e) {
+		cout << e.what() << endl;
+	}
 }
 
 
 int main() {
 	printf("hello world\n");
-	try {
-		parsetest();
-	} catch(exception& e) {
-		cout << e.what() << endl;
-	}
+
+	parsetest();
 }
