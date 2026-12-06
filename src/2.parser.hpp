@@ -2,27 +2,26 @@
 #include "wizzardrt.hpp"
 
 struct Parser {
-	// enum LOG_LEVEL { LOG_NONE, LOG_ERROR, LOG_INFO, LOG_EXTRA, LOG_TRACE };
+	const LOG_LEVEL loglevel = LOG_INFO;
 	Tokenizer& tok;
 	vector<string> presult;
-	int loglevel = 2, presultline = 0;
+	int presultline = 0;
 
 	Parser(Tokenizer& mtok) : tok(mtok) { }
 
 	// === Parse ===
 
 	int parse() {
-		loglevel = 4;  // 4 = trace
 		// parse single class
-		log(2, "syntax parsing (" + tok.fname + ")...");
+		log(LOG_INFO, "syntax parsing (" + tok.fname + ")...");
 		pclass();
-		log(2, "file parsed successfully!");
+		log(LOG_INFO, "file parsed successfully!");
 		// ok
 		return true;
 	}
 
 	int pclass() {
-		log(4, "(trace) pclass");
+		log(LOG_TRACE, "(trace) pclass");
 		// parse header
 		require("static class $identifier ;");
 		// create object
@@ -40,7 +39,7 @@ struct Parser {
 	}
 	
 	int pfunction(vector<Func>& functions) {
-		log(4, "(trace) pfunction");
+		log(LOG_TRACE, "(trace) pfunction");
 		if (!accept("int $identifier ("))
 			return false;
 		// create object
@@ -54,20 +53,20 @@ struct Parser {
 	}
 
 	int pdimstatic(vector<Dim>& members) {
-		log(4, "(trace) pdimstatic");
+		log(LOG_TRACE, "(trace) pdimstatic");
 		if (Dim d; pdim(d))
 			return members.push_back(d), true;
 		return false;
 	}
 	int pdimlocal(vector<Stmt>& block) {
-		log(4, "(trace) pdimlocal");
+		log(LOG_TRACE, "(trace) pdimlocal");
 		if (Dim d; pdim(d))
 			return block.push_back(d), true;
 		return false;
 	}
 	
 	int pdim(Dim& dim) {
-		log(4, "(trace) pdim");
+		log(LOG_TRACE, "(trace) pdim");
 		if (!accept("$identifier $identifier"))
 			return false;
 		// create object
@@ -83,7 +82,7 @@ struct Parser {
 	}
 
 	int pblock(vector<Stmt>& block) {
-		log(4, "(trace) pblock");
+		log(LOG_TRACE, "(trace) pblock");
 		require("{");
 		while (!tok.eof())
 			if      (peek("}"))  break;
@@ -104,7 +103,7 @@ struct Parser {
 	// === Statements ===
 
 	int plet(vector<Stmt>& block) {
-		log(4, "(trace) passign");
+		log(LOG_TRACE, "(trace) passign");
 		if (!accept("$identifier ="))
 			return false;
 		// create object
@@ -118,7 +117,7 @@ struct Parser {
 	}
 
 	int pprint(vector<Stmt>& block) {
-		log(4, "(trace) pprint");
+		log(LOG_TRACE, "(trace) pprint");
 		if (!accept("print"))
 			return false;
 		// create object
@@ -140,7 +139,7 @@ struct Parser {
 	// === Expressions ===
 
 	int pexpression(Expr& expr, bool require=false) {
-		log(4, "(trace) prexpression");
+		log(LOG_TRACE, "(trace) prexpression");
 		// if      (pequals(expr))  return true;
 		if      (patom(expr))    return true;
 		else if (require)        return error("syntax-error", "expected expression");
@@ -148,7 +147,7 @@ struct Parser {
 	}
 
 	int patom(Expr& expr) {
-		log(4, "(trace) patom");
+		log(LOG_TRACE, "(trace) patom");
 		if (accept("$number"))
 			return expr = Val{ stoi(presult.at(0)) }, true;
 		// else if (accept("$identifier ("))
@@ -161,7 +160,7 @@ struct Parser {
 
 	// === Helpers ===
 
-	int log(int level, const string& msg) {
+	int log(LOG_LEVEL level, const string& msg) {
 		if (loglevel >= level)
 			printf("[Parser] %s\n", msg.c_str());
 		return true;

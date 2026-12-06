@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include <format>
 #include <string>
 #include <vector>
 #include <variant>
@@ -30,6 +31,8 @@ struct IfCond     { Expr expr; vector<Stmt> block; };
 struct  Dim       { string type, name; optional<Expr> expr; };
 struct  Func      { string type, name; vector<Dim> arguments; vector<Stmt> block; };
 struct  WizClass  { string name; bool isstatic; vector<Dim> members; vector<Func> functions; };
+// logging
+enum LOG_LEVEL { LOG_NONE, LOG_ERROR, LOG_WARNING, LOG_INFO, LOG_TRACE };
 // classes list
 vector<WizClass>  wizclass;
 

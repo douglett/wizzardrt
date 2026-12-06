@@ -3,19 +3,20 @@
 
 // === Validate code structure & types ===
 struct Validate {
+	const LOG_LEVEL loglevel = LOG_TRACE;
 	vector<string> classes, functions, statics, locals;
-	int loglevel = 4, errors = 0;
+	int errors = 0;
 
 	// validate everything
 	int all() {
-		printf("[Validate] validating all\n");
+		log(LOG_INFO, "validating all");
 		errors = 0;
 		for (auto& cl : wizclass)
 			vclass(cl);
 		if (errors == 0)
-			return printf("[Validate] Successful!\n"), true;
+			return log(LOG_INFO, "Successful!"), true;
 		else
-			return printf("[Validate] %d errors found.\n", errors), false;
+			return log(LOG_INFO, format("{} errors found.", errors)), false;
 	}
 
 	void vclass(WizClass& cl) {
@@ -68,10 +69,10 @@ struct Validate {
 
 	void vvariable(Variable& var) {
 		if (contains(locals, var.name))
-			log(4, "found variable " + var.name + " (local)"),
+			log(LOG_TRACE, "found variable " + var.name + " (local)"),
 			var.global = false;
 		else if (contains(statics, var.name))
-			log(4, "found variable " + var.name + " (static)"),
+			log(LOG_TRACE, "found variable " + var.name + " (static)"),
 			var.global = true;
 		else
 			error("vvariable", "undefined variable: " + var.name);
@@ -79,7 +80,7 @@ struct Validate {
 
 	// === Helpers ===
 
-	int log(int level, const string& msg) {
+	int log(LOG_LEVEL level, const string& msg) {
 		if (loglevel >= level)
 			printf("[Validate] %s\n", msg.c_str());
 		return true;

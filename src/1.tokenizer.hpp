@@ -3,18 +3,19 @@
 
 struct Tokenizer {
 	struct Tok { string str; int lpos; int hpos; };
+	const LOG_LEVEL loglevel = LOG_INFO;
 	const Tok TOK_EOF = { "$EOF", -1, -1 };
 	const int flag_eol = 0;
 	const string lcomment = "//";
 	vector<Tok> tok;
 	vector<string> presult;
 	string fname, errormsg;
-	int loglevel = 4, pos = 0, plinepos = 0, presultline = 0;
+	int pos = 0, plinepos = 0, presultline = 0;
 
 	// === Tokenize File ===
 
 	int tokenize(const string& fname) {
-		log(2, "loading file (" + fname + ")...");
+		log(LOG_INFO, "loading file (" + fname + ")...");
 		fstream fs(fname, ios::in);
 		if (!fs.is_open())
 			return error("opening file: " + fname);
@@ -22,13 +23,13 @@ struct Tokenizer {
 		reset();
 		this->fname = fname;
 		string line;
-		log(2, "tokenizing file...");
+		log(LOG_INFO, "tokenizing file...");
 		// parse line-by-line
 		while (getline(fs, line))
 			if (!tokenizeline(line))
 				return false;
 		// ok
-		log(2, "tokenizing OK!");
+		log(LOG_INFO, "tokenizing OK!");
 		return true;
 	}
 
@@ -70,7 +71,7 @@ struct Tokenizer {
 	void reset() {
 		tok = {}, fname = "", errormsg = "", pos = plinepos = 0;
 	}
-	int log(int level, const string& msg) {
+	int log(LOG_LEVEL level, const string& msg) {
 		if (loglevel >= level)
 			printf("[Tokenizer] %s\n", msg.c_str());
 		return true;

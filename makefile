@@ -2,7 +2,7 @@ HEAD = src/*.hpp
 OUT = main.exe
 
 $(OUT): main.cpp $(HEAD)
-	g++ -std=c++17 -Wall -gdwarf -o $(OUT) main.cpp
+	g++ -std=c++26 -Wall -gdwarf -o $(OUT) main.cpp
 
 all: $(OUT)
 
