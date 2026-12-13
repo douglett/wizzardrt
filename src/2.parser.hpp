@@ -141,9 +141,22 @@ struct Parser {
 	int pexpression(Expr& expr, bool require=false) {
 		log(LOG_TRACE, "(trace) prexpression");
 		// if      (pequals(expr))  return true;
-		if      (patom(expr))    return true;
+		if      (padd(expr))    return true;
 		else if (require)        return error("syntax-error", "expected expression");
 		else                     return false;
+	}
+
+	int padd(Expr& expr) {
+		log(LOG_TRACE, "(trace) padd");
+		if (!patom(expr))  return false;
+		if (accept("+") || accept("-")) {
+			auto tmp = expr;
+			// TODO: move type checking to validator
+			expr = Operator{ tok.presult.at(0)+"i", { tmp, Expr() } };
+			auto* op = get_if<Operator>(&expr);
+			padd(op->lr.at(1)) || error("padd", "error in expression");
+		}
+		return true;
 	}
 
 	int patom(Expr& expr) {

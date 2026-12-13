@@ -184,6 +184,7 @@ struct Runtime {
 			// strings
 			else if (op->op ==  "+s")  return get<string>(l)  + get<string>(r);
 			else if (op->op == "==s")  return get<string>(l) == get<string>(r);
+			else    throw error("rexpr", format("unknown operator: '{}'", op->op));
 		}
 		throw error("rexpr", "error in type " + to_string(ex.index()));
 	}
