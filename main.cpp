@@ -10,9 +10,10 @@ void parsetest() {
 
 		Parser p(tok);
 		p.parse();
-		Show().all();
-
+		// Show().all();
+		
 		Validate().all();
+		Show().all();
 
 		Runtime r;
 		r.init();

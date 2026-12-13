@@ -61,16 +61,30 @@ struct Validate {
 			locals.push_back(dim->name);
 		// Let
 		else if (auto* let = get_if<Let>(&st))
-			vvariable(let->var);
+			vvariable(let->var),
+			vexpression(let->expr);
 		// Input
 		// If
 	}
 
-	void vexpression(Expr& ex) {
-		if (get_if<Val>(&ex)) ;
-		else if (auto* var = get_if<Variable>(&ex))
+	void vexpression(Expr& ex, const string& type = "*") {
+		if (auto* var = get_if<Variable>(&ex))
 			vvariable(*var);
-		// else if (auto* op = get_if<Operator>(&ex))
+		else if (auto* val = get_if<Val>(&ex)) {
+			string t2;
+			if      (get_if<int   >(val))  t2 = "int";
+			else if (get_if<double>(val))  t2 = "double";
+			else if (get_if<string>(val))  t2 = "string";
+			if (type != "*" && type != t2)
+				error("vexpression", format("expected '{}', got '{}'", type, t2));
+		}
+		else if (auto* op = get_if<Operator>(&ex)) {
+			if (op->lr.size() != 2)
+				return error("vexpression", format("wrong number of operator args ({})", op->lr.size())), void();
+			vexpression(op->lr.at(0), "int");
+			vexpression(op->lr.at(1), "int");
+			op->op += "i";
+		}
 	}
 
 	void vvariable(Variable& var) {

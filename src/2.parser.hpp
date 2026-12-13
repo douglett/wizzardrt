@@ -151,8 +151,7 @@ struct Parser {
 		if (!patom(expr))  return false;
 		if (accept("+") || accept("-")) {
 			auto tmp = expr;
-			// TODO: move type checking to validator
-			expr = Operator{ tok.presult.at(0)+"i", { tmp, Expr() } };
+			expr = Operator{ tok.presult.at(0), { tmp, Expr() } };
 			auto* op = get_if<Operator>(&expr);
 			padd(op->lr.at(1)) || error("padd", "error in expression");
 		}
