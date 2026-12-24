@@ -6,6 +6,8 @@ void parsetest() {
 	try {
 		tokenizer.tokenize("scripts/test2.wizz");
 		parser.parse();
+		tokenizer.tokenize("scripts/test3.wizz");
+		parser.parse();
 		Validate().all();
 		Show().all();
 

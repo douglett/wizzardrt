@@ -14,6 +14,7 @@ struct Validate {
 		log(LOG_INFO, "validating all");
 		errors = 0;
 		for (auto& cl : wizclass)
+			functions = statics = {},
 			vclass(cl);
 		if (errors == 0)
 			return log(LOG_INFO, "Successful!"), true;
@@ -29,6 +30,7 @@ struct Validate {
 			error("vclass", "duplicate class: " + cl.name);
 		classes.push_back(cl.name);
 		classname = cl.name;
+		log(LOG_INFO, "validating class");
 		// define static members
 		for (auto& dim : cl.members) {
 			if (contains(statics, dim.name))
@@ -48,6 +50,7 @@ struct Validate {
 	}
 
 	void vfunction(Func& func) {
+		locals = {};
 		for (auto& st : func.block)
 			vstatement(st);
 	}
@@ -135,11 +138,11 @@ struct Validate {
 
 	int log(LOG_LEVEL level, const string& msg) {
 		if (loglevel >= level)
-			printf("[Validate] %s\n", msg.c_str());
+			printf("[Validate] (%s) %s\n", classname.c_str(), msg.c_str());
 		return true;
 	}
 	int error(const string& type, const string& msg) {
-		fprintf(stderr, "[Validate] Error %s: %s\n", type.c_str(), msg.c_str());
+		fprintf(stderr, "[Validate] (%s) Error %s: %s\n", classname.c_str(), type.c_str(), msg.c_str());
 		return errors++, false;
 	}
 	int contains(const vector<string>& vs, const string& str) {
