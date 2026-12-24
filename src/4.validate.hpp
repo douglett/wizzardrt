@@ -70,6 +70,9 @@ struct Validate {
 			vexpression(let->expr);
 		// Input
 		// If
+		// Return
+		else if (auto* ret = get_if<Return>(&st))
+			vexpression(ret->expr, "int");
 	}
 
 	void vexpression(Expr& ex, const string& type = "*") {

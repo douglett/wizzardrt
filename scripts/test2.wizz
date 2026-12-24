@@ -21,4 +21,5 @@ int main() {
 
 int f() {
 	print "calling f";
+	return 101;
 }

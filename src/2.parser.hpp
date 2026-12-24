@@ -93,7 +93,7 @@ struct Parser {
 			// else if (pif(block)) ;
 			// else if (pwhile(block)) ;
 			// else if (pbreak(block)) ;
-			// else if (preturn(block)) ;
+			else if (preturn(block)) ;
 			else if (pdimlocal(block)) ;
 			else if (pexpressionline(block)) ;
 			else    { error("pblock", "unknown statement");  break; }
@@ -137,8 +137,23 @@ struct Parser {
 		return true;
 	}
 
+	int preturn(vector<Stmt>& block) {
+		log(LOG_TRACE, "(trace) preturn");
+		if (!accept("return"))
+			return false;
+		// create object
+		auto& ret = get<Return>( block.emplace_back(Return{}) );
+		// parse expression
+		if (!pexpression(ret.expr))
+			ret.expr = Val(0);
+		// eol
+		require(";");
+		return true;
+	}
+
 	int pexpressionline(vector<Stmt>& block) {
 		log(LOG_TRACE, "(trace) pexpressionline");
+		// parse expression
 		Expr ex;
 		if (!pexpression(ex))
 			return false;

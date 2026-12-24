@@ -27,7 +27,8 @@ struct Let        { Variable var; Expr expr; };
 struct Input      { Variable var; string prompt = "> "; };
 struct IfCond;
 struct If         { vector<IfCond> conditions; };
-using  Stmt       = variant<Expr, Print, Dim, Let, Input, If>;
+struct Return     { Expr expr; };
+using  Stmt       = variant<Expr, Print, Dim, Let, Input, If, Return>;
 struct IfCond     { Expr expr; vector<Stmt> block; };
 // class members
 struct  Dim       { string type, name; optional<Expr> expr; };

@@ -3,6 +3,7 @@
 
 // === Run from AST ===
 struct Runtime {
+	struct CtrlReturn : runtime_error { CtrlReturn(const string& msg, const Val& v) : runtime_error(msg), val(v) {}; const Val val; };
 	struct Instance  { string name; map<string, Val> members; };
 	struct Frame     { map<string, Val> dims; };
 	const LOG_LEVEL loglevel = LOG_INFO;
@@ -92,19 +93,25 @@ struct Runtime {
 		// log(LOG_INFO, format("::Call: {}::{}", classname, funcname));
 		auto& func = findfunc(classname, funcname);
 		stackframe.push_back({});
-		for (auto& stmt : func.block)
-			rstmt(stmt);
+		int rval = 0;
+		try {
+			for (auto& stmt : func.block)
+				rstmt(stmt);
+		} catch (CtrlReturn& ret) {
+			rval = get<int>(ret.val);
+		}
 		stackframe.pop_back();
-		return 0;
+		return rval;
 	}
 
 	void rstmt(const Stmt& st) {
-		auto* ex   = get_if<Expr >(&st);
-		auto* pr   = get_if<Print>(&st);
-		auto* dim  = get_if<Dim  >(&st);
-		auto* let  = get_if<Let  >(&st);
-		auto* inp  = get_if<Input>(&st);
-		auto* ifst = get_if<If   >(&st);
+		auto* ex   = get_if<Expr  >(&st);
+		auto* pr   = get_if<Print >(&st);
+		auto* dim  = get_if<Dim   >(&st);
+		auto* let  = get_if<Let   >(&st);
+		auto* inp  = get_if<Input >(&st);
+		auto* ifst = get_if<If    >(&st);
+		auto* ret  = get_if<Return>(&st);
 		// Expression
 		if (ex) {
 			return rexpr(*ex), void();
@@ -153,6 +160,11 @@ struct Runtime {
 					break;
 				}
 			return;
+		}
+		// Return
+		else if (ret) {
+			auto val = rexpr(ret->expr);
+			throw CtrlReturn("return", val);
 		}
 		throw error("rstmt", "unknown statement " + to_string(st.index()));
 	}
