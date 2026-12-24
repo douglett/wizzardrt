@@ -202,6 +202,8 @@ struct Parser {
 			return expr = Val{ stoi(presult.at(0)) }, true;
 		else if (accept("$identifier ( )"))
 			return expr = Call{ presult.at(0) }, true;
+		else if (accept("$identifier . $identifier"))
+			return expr = Variable{ presult.at(2), presult.at(0) }, true;
 		else if (accept("$identifier"))
 			return expr = Variable{ presult.at(0) }, true;
 		else if (accept("$strlit"))

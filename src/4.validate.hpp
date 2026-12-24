@@ -115,7 +115,10 @@ struct Validate {
 	}
 
 	void vvariable(Variable& var) {
-		if (contains(locals, var.name))
+		if (contains(statics, var.name) && var.classname.length())
+			log(LOG_TRACE, format("found variable {}.{} (static)", var.classname, var.name)),
+			var.global = true;
+		else if (contains(locals, var.name))
 			log(LOG_TRACE, "found variable " + var.name + " (local)"),
 			var.global = false;
 		else if (contains(statics, var.name))
