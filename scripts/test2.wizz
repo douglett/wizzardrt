@@ -10,7 +10,7 @@ int main() {
 	a = a + 1;
 	print "answer:", a;
 
-	// s = "abc" + "def";
+	s = "abc" .. "def";
 	print s;
 	// print s.length();
 }

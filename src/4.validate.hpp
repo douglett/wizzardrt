@@ -81,9 +81,15 @@ struct Validate {
 		else if (auto* op = get_if<Operator>(&ex)) {
 			if (op->lr.size() != 2)
 				return error("vexpression", format("wrong number of operator args ({})", op->lr.size())), void();
-			vexpression(op->lr.at(0), "int");
-			vexpression(op->lr.at(1), "int");
-			op->op += "i";
+			else if (op->op == "..") {
+				vexpression(op->lr.at(0), "string");
+				vexpression(op->lr.at(1), "string");
+				op->op += "s";
+			} else {
+				vexpression(op->lr.at(0), "int");
+				vexpression(op->lr.at(1), "int");
+				op->op += "i";
+			}
 		}
 	}
 

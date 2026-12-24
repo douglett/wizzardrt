@@ -141,10 +141,21 @@ struct Parser {
 
 	int pexpression(Expr& expr, bool require=false) {
 		log(LOG_TRACE, "(trace) prexpression");
-		// if      (pequals(expr))  return true;
-		if      (padd(expr))    return true;
+		if      (pconcat(expr))  return true;
 		else if (require)        return error("syntax-error", "expected expression");
 		else                     return false;
+	}
+
+	int pconcat(Expr& expr) {
+		log(LOG_TRACE, "(trace) pconcat");
+		if (!padd(expr))  return false;
+		if (accept(". .")) {
+			auto tmp = expr;
+			expr = Operator{ "..", { tmp, Expr() } };
+			auto* op = get_if<Operator>(&expr);
+			pconcat(op->lr.at(1)) || error("pconcat", "error in expression");
+		}
+		return true;
 	}
 
 	int padd(Expr& expr) {

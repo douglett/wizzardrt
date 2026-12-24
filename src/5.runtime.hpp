@@ -182,7 +182,7 @@ struct Runtime {
 			else if (op->op ==  "+i")  return get<int>(l)  + get<int>(r);
 			else if (op->op == "==i")  return get<int>(l) == get<int>(r);
 			// strings
-			else if (op->op ==  "+s")  return get<string>(l)  + get<string>(r);
+			else if (op->op == "..s")  return get<string>(l)  + get<string>(r);
 			else if (op->op == "==s")  return get<string>(l) == get<string>(r);
 			else    throw error("rexpr", format("unknown operator: '{}'", op->op));
 		}
