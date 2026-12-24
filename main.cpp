@@ -10,7 +10,7 @@ void parsetest() {
 		Show().all();
 
 		runtime.init();
-		runtime.call("test", "main");
+		runtime.call("test2", "main");
 	} catch(exception& e) {
 		cout << e.what() << endl;
 	}

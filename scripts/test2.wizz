@@ -1,4 +1,6 @@
-static class test;
+static class test2;
+
+string name = "test2";
 
 int main() {
 	print "hello world";
@@ -17,6 +19,9 @@ int main() {
 	1+1;
 	a = f() + f();
 	print a;
+
+	print name;
+	// print test3.name;
 }
 
 int f() {

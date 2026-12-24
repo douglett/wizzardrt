@@ -1,0 +1,3 @@
+static class test3;
+
+string name = "test3";
