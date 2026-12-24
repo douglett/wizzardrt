@@ -13,4 +13,11 @@ int main() {
 	s = "abc" .. "def";
 	print s;
 	// print s.length();
+
+	1+1;
+	// f();
+}
+
+int f() {
+	print "f";
 }

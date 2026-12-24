@@ -95,7 +95,7 @@ struct Parser {
 			// else if (pbreak(block)) ;
 			// else if (preturn(block)) ;
 			else if (pdimlocal(block)) ;
-			// else if (pexpressionline(block)) ;
+			else if (pexpressionline(block)) ;
 			else    { error("pblock", "unknown statement");  break; }
 		require("}");
 		return true;
@@ -133,6 +133,17 @@ struct Parser {
 			}
 		}
 		// eol
+		require(";");
+		return true;
+	}
+
+	int pexpressionline(vector<Stmt>& block) {
+		log(LOG_TRACE, "(trace) pexpressionline");
+		Expr ex;
+		if (!pexpression(ex))
+			return false;
+		// add to block
+		block.push_back(ex);
 		require(";");
 		return true;
 	}

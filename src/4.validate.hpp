@@ -51,8 +51,10 @@ struct Validate {
 	
 	void vstatement(Stmt& st) {
 		// Expression
+		if (auto* ex = get_if<Expr>(&st))
+			vexpression(*ex);
 		// Print
-		if (auto* print = get_if<Print>(&st))
+		else if (auto* print = get_if<Print>(&st))
 			for (auto& ex : print->arguments)
 				vexpression(ex);
 		// Dim
