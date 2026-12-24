@@ -1,6 +1,7 @@
 #pragma once
 #include "wizzardrt.hpp"
 
+
 struct Parser {
 	const LOG_LEVEL loglevel = LOG_INFO;
 	Tokenizer& tok;

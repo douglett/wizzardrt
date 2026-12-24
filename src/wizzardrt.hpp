@@ -42,3 +42,7 @@ vector<WizClass>  wizclass;
 #include "3.show.hpp"
 #include "4.validate.hpp"
 #include "5.runtime.hpp"
+
+Tokenizer  tokenizer;
+Parser     parser(tokenizer);
+Runtime    runtime;

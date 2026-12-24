@@ -4,20 +4,13 @@ using namespace std;
 
 void parsetest() {
 	try {
-		Tokenizer tok;
-		tok.tokenize("scripts/test2.wizz");
-		tok.show();
-
-		Parser p(tok);
-		p.parse();
-		// Show().all();
-		
+		tokenizer.tokenize("scripts/test2.wizz");
+		parser.parse();
 		Validate().all();
 		Show().all();
 
-		Runtime r;
-		r.init();
-		r.call("test", "main");
+		runtime.init();
+		runtime.call("test", "main");
 	} catch(exception& e) {
 		cout << e.what() << endl;
 	}

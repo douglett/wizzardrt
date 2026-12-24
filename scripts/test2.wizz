@@ -9,4 +9,8 @@ int main() {
 	int a = 1;
 	a = a + 1;
 	print "answer:", a;
+
+	// s = "abc" + "def";
+	print s;
+	// print s.length();
 }

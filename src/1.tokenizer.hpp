@@ -30,6 +30,7 @@ struct Tokenizer {
 				return false;
 		// ok
 		log(LOG_INFO, "tokenizing OK!");
+		if (loglevel >= LOG_INFO)  show();
 		return true;
 	}
 
