@@ -78,18 +78,18 @@ struct Runtime {
 		for (const auto& cl : wizclass)
 			if (cl.name == name)
 				return cl;
-		throw error("findclass", "missing class AST: " + name);
+		throw error("findclass", format("missing class AST '{}'", name));
 	}
 	const Func& findfunc(const string& classname, const string& funcname) const {
 		auto& cl = findclass(classname);
 		for (auto& fn : cl.functions)
 			if (fn.name == funcname)
 				return fn;
-		throw error("findfunc", "missing function AST: " + classname + "::" + funcname);
+		throw error("findfunc", format("missing function AST '{}' :: '{}'", classname, funcname));
 	}
 
 	int call(const string& classname, const string& funcname) {
-		printf("::Call: %s::%s\n", classname.c_str(), funcname.c_str());
+		// log(LOG_INFO, format("::Call: {}::{}", classname, funcname));
 		auto& func = findfunc(classname, funcname);
 		stackframe.push_back({});
 		for (auto& stmt : func.block)
@@ -159,17 +159,14 @@ struct Runtime {
 
 	// --- run expressions ---
 	Val rexpr(const Expr& ex) {
-		auto* val = get_if<Val>(&ex);
-		auto* var = get_if<Variable>(&ex);
-		auto* op  = get_if<Operator>(&ex);
 		// Value
-		if (val)
+		if (auto* val = get_if<Val>(&ex))
 			return *val;
 		// Variable (get)
-		else if (var)
+		else if (auto* var = get_if<Variable>(&ex))
 			return getvar(*var);
 		// Operator (a + b)
-		else if (op) {
+		else if (auto* op = get_if<Operator>(&ex)) {
 			// calculate LHS & short circuit
 			auto l = rexpr(op->lr.at(0));
 			if      (op->op ==  "or" &&  truthy(l))  return true;
@@ -185,6 +182,10 @@ struct Runtime {
 			else if (op->op == "..s")  return get<string>(l)  + get<string>(r);
 			else if (op->op == "==s")  return get<string>(l) == get<string>(r);
 			else    throw error("rexpr", format("unknown operator: '{}'", op->op));
+		}
+		// Call
+		else if (auto* fncall = get_if<Call>(&ex)) {
+			return call(fncall->classname, fncall->name);
 		}
 		throw error("rexpr", "error in type " + to_string(ex.index()));
 	}

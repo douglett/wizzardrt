@@ -6,6 +6,7 @@ struct Validate {
 	const LOG_LEVEL loglevel = LOG_TRACE;
 	const int flag_throwerror = 1;
 	vector<string> classes, functions, statics, locals;
+	string classname;
 	int errors = 0;
 
 	// validate everything
@@ -27,6 +28,7 @@ struct Validate {
 		if (contains(classes, cl.name))
 			error("vclass", "duplicate class: " + cl.name);
 		classes.push_back(cl.name);
+		classname = cl.name;
 		// define static members
 		for (auto& dim : cl.members) {
 			if (contains(statics, dim.name))
@@ -42,6 +44,7 @@ struct Validate {
 			functions.push_back(func.name);
 			vfunction(func);
 		}
+		classname = "";
 	}
 
 	void vfunction(Func& func) {
@@ -70,9 +73,8 @@ struct Validate {
 	}
 
 	void vexpression(Expr& ex, const string& type = "*") {
-		if (auto* var = get_if<Variable>(&ex))
-			vvariable(*var);
-		else if (auto* val = get_if<Val>(&ex)) {
+		// Value
+		if (auto* val = get_if<Val>(&ex)) {
 			string t2;
 			if      (get_if<int   >(val))  t2 = "int";
 			else if (get_if<double>(val))  t2 = "double";
@@ -80,6 +82,10 @@ struct Validate {
 			if (type != "*" && type != t2)
 				error("vexpression", format("expected '{}', got '{}'", type, t2));
 		}
+		// Variable
+		else if (auto* var = get_if<Variable>(&ex))
+			vvariable(*var);
+		// Operator
 		else if (auto* op = get_if<Operator>(&ex)) {
 			if (op->lr.size() != 2)
 				return error("vexpression", format("wrong number of operator args ({})", op->lr.size())), void();
@@ -92,6 +98,13 @@ struct Validate {
 				vexpression(op->lr.at(1), "int");
 				op->op += "i";
 			}
+		}
+		// Call
+		else if (auto* call = get_if<Call>(&ex)) {
+			string t2 = "int";
+			if (type != "*" && type != t2)
+				error("vexpression", format("expected '{}', got '{}'", type, t2));
+			call->classname = classname;
 		}
 	}
 

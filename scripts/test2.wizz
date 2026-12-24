@@ -15,9 +15,10 @@ int main() {
 	// print s.length();
 
 	1+1;
-	// f();
+	a = f() + f();
+	print a;
 }
 
 int f() {
-	print "f";
+	print "calling f";
 }

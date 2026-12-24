@@ -15,9 +15,11 @@ using namespace std;
 using  Val        = variant<int, double, string>;
 struct Variable;
 struct Operator;
-using  Expr       = variant<Val, Variable, Operator>;
+struct Call;
+using  Expr       = variant<Val, Variable, Operator, Call>;
 struct Variable   { string name; bool global; };
 struct Operator   { string op; vector<Expr> lr; };
+struct Call       { string name, classname; };
 // statements
 struct Dim;
 struct Print      { vector<Expr> arguments; };
