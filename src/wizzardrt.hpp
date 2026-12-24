@@ -17,7 +17,7 @@ struct Variable;
 struct Operator;
 struct Call;
 using  Expr       = variant<Val, Variable, Operator, Call>;
-struct Variable   { string name; bool global; };
+struct Variable   { string name, classname; bool global; };
 struct Operator   { string op; vector<Expr> lr; };
 struct Call       { string name, classname; };
 // statements

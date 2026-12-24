@@ -120,6 +120,7 @@ struct Validate {
 			var.global = false;
 		else if (contains(statics, var.name))
 			log(LOG_TRACE, "found variable " + var.name + " (static)"),
+			var.classname = classname,
 			var.global = true;
 		else
 			error("vvariable", "undefined variable: " + var.name);

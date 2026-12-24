@@ -4,11 +4,10 @@
 // === Run from AST ===
 struct Runtime {
 	struct CtrlReturn : runtime_error { CtrlReturn(const string& msg, const Val& v) : runtime_error(msg), val(v) {}; const Val val; };
-	struct Instance  { string name; map<string, Val> members; };
+	struct Instance  { string name; map<string, Val> statics; };
 	struct Frame     { map<string, Val> dims; };
 	const LOG_LEVEL loglevel = LOG_INFO;
 	vector<Instance> staticinstance;
-	Frame globals;
 	vector<Frame> stackframe;
 
 	int init() {
@@ -19,14 +18,13 @@ struct Runtime {
 			self.name  = cl.name;
 			// init members
 			for (const auto& dim : cl.members) {
-				// auto& local = self.members[dim.name];
-				auto& global = globals.dims[dim.name];
+				auto& global = self.statics[dim.name];
 				if      (dim.type == "int"   )  global =  0;
 				else if (dim.type == "string")  global = "";
 				else    log(LOG_ERROR, format("init error in '{}': unknown type '{}'", self.name, dim.type)), errors++;
 				if (dim.expr) {
 					auto val = rexpr(dim.expr.value());
-					setglobal(dim.name, val);
+					setglobal(dim.name, self.name, val);
 				}
 			}
 		}
@@ -42,6 +40,12 @@ struct Runtime {
 			return stackframe.back();
 		throw error("frametop", "stackframe empty");
 	}
+	Instance& getclass(const string& classname) {
+		for (auto& inst : staticinstance)
+			if (inst.name == classname)
+				return inst;
+		throw error("getclass", format("missing class '{}'", classname));
+	}
 	Val& setlocal (const string& name, Val& val) {
 		auto& dim = frametop().dims[name];
 		if (dim.index() != val.index())
@@ -54,23 +58,24 @@ struct Runtime {
 			return frametop().dims.at(name);
 		throw error("getlocal", "missing local '" + name + "'");
 	}
-	Val& setglobal(const string& name, Val& val) {
-		auto& dim = globals.dims[name];
+	Val& setglobal(const string& name, const string& classname, Val& val) {
+		auto& dim = getclass(classname).statics[name];
 		if (dim.index() != val.index())
 			throw error("setglobal", "type mismatch");
 		dim = val;
 		return dim;
 	}
-	Val& getglobal(const string& name) {
-		if (globals.dims.count(name))
-			return globals.dims.at(name);
-		throw error("getglobal", "missing global '" + name + "'");
+	Val& getglobal(const string& name, const string& classname) {
+		auto& cl = getclass(classname);
+		if (cl.statics.count(name))
+			return cl.statics.at(name);
+		throw error("getglobal", format("missing global '{}' in class '{}'", name, classname));
 	}
 	Val& getvar   (const Variable& var) {
-		return var.global ? getglobal(var.name) : getlocal(var.name);
+		return var.global ? getglobal(var.name, var.classname) : getlocal(var.name);
 	}
 	Val& setvar   (const Variable& var, Val& val) {
-		return var.global ? setglobal(var.name, val) : setlocal(var.name, val);
+		return var.global ? setglobal(var.name, var.classname, val) : setlocal(var.name, val);
 	}
 
 	// === Run AST ===
