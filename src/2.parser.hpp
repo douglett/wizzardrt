@@ -201,23 +201,23 @@ struct Parser {
 
 	int pexpression(Expr& expr, bool require=false) {
 		log(LOG_TRACE, "(trace) prexpression");
-		// if      (pcomparison(expr))  return true;
-		if      (pconcat(expr))      return true;
+		if      (pcomparison(expr))  return true;
+		// if      (pconcat(expr))      return true;
 		else if (require)            return error("syntax-error", "expected expression");
 		else                         return false;
 	}
 
-	// int pcomparison(Expr& expr) {
-	// 	log(LOG_TRACE, "(trace) pcomparison");
-	// 	if (!pconcat(expr))  return false;
-	// 	if (accept("= =")) {
-	// 		auto tmp = expr;
-	// 		expr = Operator{ tok.joinstr(presult, ""), { tmp, Expr() } };
-	// 		auto* op = get_if<Operator>(&expr);
-	// 		pcomparison(op->lr.at(1)) || error("pcomparison", "error in expression");
-	// 	}
-	// 	return true;
-	// }
+	int pcomparison(Expr& expr) {
+		log(LOG_TRACE, "(trace) pcomparison");
+		if (!pconcat(expr))  return false;
+		if (accept("= =")) {
+			auto tmp = expr;
+			expr = Operator{ tok.joinstr(presult, ""), { tmp, Expr() } };
+			auto* op = get_if<Operator>(&expr);
+			pcomparison(op->lr.at(1)) || error("pcomparison", "error in expression");
+		}
+		return true;
+	}
 
 	int pconcat(Expr& expr) {
 		log(LOG_TRACE, "(trace) pconcat");

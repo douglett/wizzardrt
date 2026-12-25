@@ -3,12 +3,15 @@ static class doug1;
 int main() {
 	print "You are in a dark room. There are exits north, east, south, and west.";
 	print "What will you do?";
-	string a;
-	input a;
-	print "You try:", a;
+	// string a;
+	// input a;
+	// print "You try:", a;
 
-	int i = 10;
-	if (10) {
-		print "north";
-	}
+	// int i = 10;
+	// if (10) {
+	// 	print "north";
+	// }
+
+	int i = 1 == 10;
+	print i;
 }

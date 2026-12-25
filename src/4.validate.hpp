@@ -76,9 +76,12 @@ struct Validate {
 			for (auto& ex : print->arguments)
 				vexpression(ex);
 		// Dim
-		else if (auto* dim = get_if<Dim>(&st))
-			vtype(dim->type),
+		else if (auto* dim = get_if<Dim>(&st)) {
+			vtype(dim->type);
 			locals.push_back(dim->name);
+			if (dim->expr)
+				vexpression(dim->expr.value(), dim->type);
+		}
 		// Let
 		else if (auto* let = get_if<Let>(&st))
 			vvariable(let->var),
@@ -114,8 +117,12 @@ struct Validate {
 		// Operator
 		else if (auto* op = get_if<Operator>(&ex)) {
 			if (op->lr.size() != 2)
-				return error("vexpression", format("wrong number of operator args ({})", op->lr.size())), void();
-			else if (op->op == "..") {
+				error("vexpression", format("wrong number of operator args ({})", op->lr.size()));
+			else if (op->op == "==") {
+				vexpression(op->lr.at(0), "int");
+				vexpression(op->lr.at(1), "int");
+				op->op += "i";
+			} else if (op->op == "..") {
 				vexpression(op->lr.at(0), "string");
 				vexpression(op->lr.at(1), "string");
 				op->op += "s";
