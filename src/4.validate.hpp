@@ -87,6 +87,12 @@ struct Validate {
 		else if (auto* input = get_if<Input>(&st))
 			vvariable(input->var);
 		// If
+		else if (auto* ifst = get_if<If>(&st))
+			for (auto& cond : ifst->conditions) {
+				vexpression(cond.expr);
+				for (auto& st : cond.block)
+					vstatement(st);
+			}
 		// Return
 		else if (auto* ret = get_if<Return>(&st))
 			vexpression(ret->expr, "int");

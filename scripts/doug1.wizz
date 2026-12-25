@@ -7,7 +7,8 @@ int main() {
 	input a;
 	print "You try:", a;
 
-	// if (a == "north") {
-	// 	print "north";
-	// }
+	int i = 10;
+	if (10) {
+		print "north";
+	}
 }

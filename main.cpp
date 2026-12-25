@@ -37,7 +37,7 @@ void doug1() {
 		tokenizer.tokenize("scripts/doug1.wizz");
 		parser.parse();
 		validate.all();
-		// Show().all();
+		Show().all();
 
 		printf("Compile OK. Running...\n");
 		runtime.init();

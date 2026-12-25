@@ -90,7 +90,7 @@ struct Parser {
 			else if (plet(block)) ;
 			else if (pprint(block)) ;
 			else if (pinput(block)) ;
-			// else if (pif(block)) ;
+			else if (pif(block)) ;
 			// else if (pwhile(block)) ;
 			// else if (pbreak(block)) ;
 			else if (preturn(block)) ;
@@ -155,6 +155,22 @@ struct Parser {
 		return true;
 	}
 
+	int pif(vector<Stmt>& block) {
+		log(LOG_TRACE, "(trace) pif");
+		if (!accept("if"))
+			return false;
+		// create object
+		auto& ifst = get<If>( block.emplace_back(If{}) );
+		// parse conditions
+		auto& cond = ifst.conditions.emplace_back(IfCond{});
+		require("(");
+		pexpression(cond.expr);
+		require(")");
+		// parse block
+		pblock(cond.block);
+		return true;
+	}
+
 	int preturn(vector<Stmt>& block) {
 		log(LOG_TRACE, "(trace) preturn");
 		if (!accept("return"))
@@ -185,10 +201,23 @@ struct Parser {
 
 	int pexpression(Expr& expr, bool require=false) {
 		log(LOG_TRACE, "(trace) prexpression");
-		if      (pconcat(expr))  return true;
-		else if (require)        return error("syntax-error", "expected expression");
-		else                     return false;
+		// if      (pcomparison(expr))  return true;
+		if      (pconcat(expr))      return true;
+		else if (require)            return error("syntax-error", "expected expression");
+		else                         return false;
 	}
+
+	// int pcomparison(Expr& expr) {
+	// 	log(LOG_TRACE, "(trace) pcomparison");
+	// 	if (!pconcat(expr))  return false;
+	// 	if (accept("= =")) {
+	// 		auto tmp = expr;
+	// 		expr = Operator{ tok.joinstr(presult, ""), { tmp, Expr() } };
+	// 		auto* op = get_if<Operator>(&expr);
+	// 		pcomparison(op->lr.at(1)) || error("pcomparison", "error in expression");
+	// 	}
+	// 	return true;
+	// }
 
 	int pconcat(Expr& expr) {
 		log(LOG_TRACE, "(trace) pconcat");
