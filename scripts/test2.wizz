@@ -23,6 +23,12 @@ int main() {
 	print name;
 	print test3.name;
 	// v();
+
+	print;
+	test3.v();
+	f();
+	test2.f();
+	test3.f();
 }
 
 int f() {

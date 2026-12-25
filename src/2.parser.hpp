@@ -200,6 +200,8 @@ struct Parser {
 		log(LOG_TRACE, "(trace) patom");
 		if (accept("$number"))
 			return expr = Val{ stoi(presult.at(0)) }, true;
+		else if (accept("$identifier . $identifier ( )"))
+			return expr = Call{ presult.at(2), presult.at(0) }, true;
 		else if (accept("$identifier ( )"))
 			return expr = Call{ presult.at(0) }, true;
 		else if (accept("$identifier . $identifier"))

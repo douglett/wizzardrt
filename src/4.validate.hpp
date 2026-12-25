@@ -119,12 +119,19 @@ struct Validate {
 		}
 		// Call
 		else if (auto* call = get_if<Call>(&ex)) {
-			if (!contains(getclass().functions, call->name))
+			// check if function exists
+			if (classes.count(call->classname) && contains(getclass(call->classname).functions, call->name))
+				log(LOG_TRACE, format("found function {}.{}() (static)", call->classname, call->name));
+			else if (call->classname == "" && contains(getclass().functions, call->name))
+				log(LOG_TRACE, format("found function {}() (static)", call->name)),
+				call->classname = classname;
+			else if (call->classname != "")
+				error("vexpression", format("missing function '{}.{}()'", call->classname, call->name));
+			else
 				error("vexpression", format("missing function '{}'", call->name));
-			string t2 = "int";
-			if (type != "*" && type != t2)
-				error("vexpression", format("expected '{}', got '{}'", type, t2));
-			call->classname = classname;
+			// type check (always int for now)
+			if (type != "*" && type != "int")
+				error("vexpression", format("expected '{}', got '{}'", type, "int"));
 		}
 	}
 

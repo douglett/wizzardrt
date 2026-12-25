@@ -1,3 +1,11 @@
 static class test3;
 
 string name = "test3";
+
+int f() {
+	print "test3 f ran";
+}
+
+int v() {
+	print "test3 v ran";
+}
