@@ -15,8 +15,13 @@ struct Validate {
 	int all() {
 		log(LOG_INFO, "validating all");
 		errors = 0;
+		// validate all class member definitions
 		for (auto& cl : wizclass)
 			vclass(cl);
+		// validate all class functions
+		for (auto& cl : wizclass)
+			vclassfunc(cl);
+		// result
 		if (errors == 0)
 			return log(LOG_INFO, "Successful!"), true;
 		else if (flag_throwerror)
@@ -45,8 +50,14 @@ struct Validate {
 				error("vclass", "duplicate function: " + func.name);
 			vtype(func.type);
 			getclass().functions.push_back(func.name);
-			vfunction(func);
 		}
+		classname = "";
+	}
+
+	void vclassfunc(WizClass& cl) {
+		classname = cl.name;
+		for (auto& func : cl.functions)
+			vfunction(func);
 		classname = "";
 	}
 
