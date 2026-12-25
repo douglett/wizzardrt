@@ -1,5 +1,13 @@
 static class doug1;
 
 int main() {
-	print "hello world!";
+	print "You are in a dark room. There are exits north, east, south, and west.";
+	print "What will you do?";
+	string a;
+	input a;
+	print "You try:", a;
+
+	// if (a == "north") {
+	// 	print "north";
+	// }
 }

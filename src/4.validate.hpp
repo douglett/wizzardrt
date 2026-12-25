@@ -84,6 +84,8 @@ struct Validate {
 			vvariable(let->var),
 			vexpression(let->expr);
 		// Input
+		else if (auto* input = get_if<Input>(&st))
+			vvariable(input->var);
 		// If
 		// Return
 		else if (auto* ret = get_if<Return>(&st))

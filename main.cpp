@@ -32,11 +32,11 @@ void parsetest() {
 
 void doug1() {
 	try {
-		// loglevel(LOG_INFO);
+		loglevel(LOG_INFO);
 		printf("Compiling...\n");
 		tokenizer.tokenize("scripts/doug1.wizz");
 		parser.parse();
-		Validate().all();
+		validate.all();
 		// Show().all();
 
 		printf("Compile OK. Running...\n");

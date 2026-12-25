@@ -89,7 +89,7 @@ struct Parser {
 			if      (peek("}"))  break;
 			else if (plet(block)) ;
 			else if (pprint(block)) ;
-			// else if (pinput(block)) ;
+			else if (pinput(block)) ;
 			// else if (pif(block)) ;
 			// else if (pwhile(block)) ;
 			// else if (pbreak(block)) ;
@@ -132,6 +132,24 @@ struct Parser {
 				print.arguments.push_back(expr);
 			}
 		}
+		// eol
+		require(";");
+		return true;
+	}
+
+	int pinput(vector<Stmt>& block) {
+		log(LOG_TRACE, "(trace) pinput");
+		if (!accept("input"))
+			return false;
+		// create object
+		auto& input = get<Input>( block.emplace_back(Input{}) );
+		// parse variable
+		Expr ex;
+		Variable* var = NULL;
+		if (patom(ex) && (var = get_if<Variable>(&ex)))
+			input.var = *var;
+		else
+			error("pinput", "expected variable");
 		// eol
 		require(";");
 		return true;
