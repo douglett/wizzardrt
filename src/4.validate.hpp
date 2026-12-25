@@ -4,8 +4,8 @@
 // === Validate code structure & types ===
 struct Validate {
 	struct Classdef { string name; vector<string> statics, functions; };
-	const LOG_LEVEL loglevel = LOG_TRACE;
 	const int flag_throwerror = 1;
+	LOG_LEVEL loglevel = LOG_WARNING;
 	vector<string> locals;
 	map<string, Classdef> classes;
 	string classname;
@@ -121,9 +121,9 @@ struct Validate {
 		else if (auto* call = get_if<Call>(&ex)) {
 			// check if function exists
 			if (classes.count(call->classname) && contains(getclass(call->classname).functions, call->name))
-				log(LOG_TRACE, format("found function {}.{}() (static)", call->classname, call->name));
+				log(LOG_INFO, format("found function {}.{}() (static)", call->classname, call->name));
 			else if (call->classname == "" && contains(getclass().functions, call->name))
-				log(LOG_TRACE, format("found function {}() (static)", call->name)),
+				log(LOG_INFO, format("found function {}() (static)", call->name)),
 				call->classname = classname;
 			else if (call->classname != "")
 				error("vexpression", format("missing function '{}.{}()'", call->classname, call->name));
@@ -137,13 +137,13 @@ struct Validate {
 
 	void vvariable(Variable& var) {
 		if (classes.count(var.classname) && contains(getclass(var.classname).statics, var.name))
-			log(LOG_TRACE, format("found variable {}.{} (static)", var.classname, var.name)),
+			log(LOG_INFO, format("found variable {}.{} (static)", var.classname, var.name)),
 			var.global = true;
 		else if (contains(locals, var.name))
-			log(LOG_TRACE, format("found variable '{}' (local)", var.name)),
+			log(LOG_INFO, format("found variable '{}' (local)", var.name)),
 			var.global = false;
 		else if (var.classname == "" && contains(getclass().statics, var.name))
-			log(LOG_TRACE, format("found variable '{}' (static)", var.name)),
+			log(LOG_INFO, format("found variable '{}' (static)", var.name)),
 			var.classname = classname,
 			var.global = true;
 		else if (var.classname != "")

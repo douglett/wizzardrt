@@ -6,7 +6,7 @@ struct Runtime {
 	struct CtrlReturn : runtime_error { CtrlReturn(const string& msg, const Val& v) : runtime_error(msg), val(v) {}; const Val val; };
 	struct Instance  { string name; map<string, Val> statics; };
 	struct Frame     { map<string, Val> dims; };
-	const LOG_LEVEL loglevel = LOG_INFO;
+	LOG_LEVEL loglevel = LOG_WARNING;
 	vector<Instance> staticinstance;
 	vector<Frame> stackframe;
 

@@ -3,7 +3,7 @@
 
 
 struct Parser {
-	const LOG_LEVEL loglevel = LOG_INFO;
+	LOG_LEVEL loglevel = LOG_WARNING;
 	Tokenizer& tok;
 	vector<string> presult;
 	int presultline = 0;

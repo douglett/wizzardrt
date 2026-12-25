@@ -1,0 +1,5 @@
+static class doug1;
+
+int main() {
+	print "hello world!";
+}

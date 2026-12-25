@@ -48,4 +48,5 @@ vector<WizClass>  wizclass;
 
 Tokenizer  tokenizer;
 Parser     parser(tokenizer);
+Validate   validate;
 Runtime    runtime;

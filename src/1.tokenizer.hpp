@@ -3,10 +3,10 @@
 
 struct Tokenizer {
 	struct Tok { string str; int lpos; int hpos; };
-	const LOG_LEVEL loglevel = LOG_INFO;
 	const Tok TOK_EOF = { "$EOF", -1, -1 };
 	const int flag_eol = 0, flag_throwerror = 1;;
 	const string lcomment = "//";
+	LOG_LEVEL loglevel = LOG_WARNING;
 	vector<Tok> tok;
 	vector<string> presult;
 	string fname, errormsg;
