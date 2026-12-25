@@ -3,9 +3,11 @@
 
 // === Validate code structure & types ===
 struct Validate {
+	struct Classdef { string name; vector<string> statics, functions; };
 	const LOG_LEVEL loglevel = LOG_TRACE;
 	const int flag_throwerror = 1;
-	vector<string> classes, functions, statics, locals;
+	vector<string> locals;
+	map<string, Classdef> classes;
 	string classname;
 	int errors = 0;
 
@@ -14,7 +16,6 @@ struct Validate {
 		log(LOG_INFO, "validating all");
 		errors = 0;
 		for (auto& cl : wizclass)
-			functions = statics = {},
 			vclass(cl);
 		if (errors == 0)
 			return log(LOG_INFO, "Successful!"), true;
@@ -26,24 +27,24 @@ struct Validate {
 
 	void vclass(WizClass& cl) {
 		// duplicate name
-		if (contains(classes, cl.name))
+		if (classes.count(cl.name))
 			error("vclass", "duplicate class: " + cl.name);
-		classes.push_back(cl.name);
 		classname = cl.name;
+		classes[classname] = { classname };
 		log(LOG_INFO, "validating class");
 		// define static members
 		for (auto& dim : cl.members) {
-			if (contains(statics, dim.name))
+			if (contains(getclass().statics, dim.name))
 				error("vclass", "duplicate static member: " + dim.name);
 			vtype(dim.type);
-			statics.push_back(dim.name);
+			getclass().statics.push_back(dim.name);
 		}
 		// define functions
 		for (auto& func : cl.functions) {
-			if (contains(functions, func.name))
+			if (contains(getclass().functions, func.name))
 				error("vclass", "duplicate function: " + func.name);
 			vtype(func.type);
-			functions.push_back(func.name);
+			getclass().functions.push_back(func.name);
 			vfunction(func);
 		}
 		classname = "";
@@ -107,6 +108,8 @@ struct Validate {
 		}
 		// Call
 		else if (auto* call = get_if<Call>(&ex)) {
+			if (!contains(getclass().functions, call->name))
+				error("vexpression", format("missing function '{}'", call->name));
 			string t2 = "int";
 			if (type != "*" && type != t2)
 				error("vexpression", format("expected '{}', got '{}'", type, t2));
@@ -115,18 +118,20 @@ struct Validate {
 	}
 
 	void vvariable(Variable& var) {
-		if (contains(statics, var.name) && var.classname.length())
+		if (classes.count(var.classname) && contains(getclass(var.classname).statics, var.name))
 			log(LOG_TRACE, format("found variable {}.{} (static)", var.classname, var.name)),
 			var.global = true;
 		else if (contains(locals, var.name))
-			log(LOG_TRACE, "found variable " + var.name + " (local)"),
+			log(LOG_TRACE, format("found variable '{}' (local)", var.name)),
 			var.global = false;
-		else if (contains(statics, var.name))
-			log(LOG_TRACE, "found variable " + var.name + " (static)"),
+		else if (var.classname == "" && contains(getclass().statics, var.name))
+			log(LOG_TRACE, format("found variable '{}' (static)", var.name)),
 			var.classname = classname,
 			var.global = true;
+		else if (var.classname != "")
+			error("vvariable", format("undefined variable '{}.{}'", var.classname, var.name));
 		else
-			error("vvariable", "undefined variable: " + var.name);
+			error("vvariable", format("undefined variable '{}'", var.name));
 	}
 
 	void vtype(const string& type) {
@@ -153,5 +158,11 @@ struct Validate {
 		for (auto& s : vs)
 			if (str == s)  return true;
 		return false;
+	}
+	Classdef& getclass() { return getclass(classname); }
+	Classdef& getclass(const string& classname) {
+		if (classes.count(classname))
+			return classes.at(classname);
+		throw runtime_error("[Validate] getclass error '" + classname + "'");
 	}
 };

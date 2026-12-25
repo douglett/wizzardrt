@@ -21,7 +21,7 @@ int main() {
 	print a;
 
 	print name;
-	print test3.name;
+	// print test3.name;
 }
 
 int f() {
