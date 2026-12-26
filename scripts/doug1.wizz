@@ -12,6 +12,6 @@ int main() {
 	// 	print "north";
 	// }
 
-	int i = 1 == 10;
+	int i = "a" == "a";
 	print i;
 }

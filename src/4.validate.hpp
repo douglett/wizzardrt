@@ -3,11 +3,12 @@
 
 // === Validate code structure & types ===
 struct Validate {
-	struct Classdef { string name; vector<string> statics, functions; };
+	struct DimDef   { string name, type; };
+	struct ClassDef { string name; vector<DimDef> statics, functions; };
 	const int flag_throwerror = 1;
 	LOG_LEVEL loglevel = LOG_WARNING;
-	vector<string> locals;
-	map<string, Classdef> classes;
+	map<string, ClassDef> classes;
+	vector<DimDef> locals;
 	string classname;
 	int errors = 0;
 
@@ -42,14 +43,14 @@ struct Validate {
 			if (contains(getclass().statics, dim.name))
 				error("vclass", "duplicate static member: " + dim.name);
 			vtype(dim.type);
-			getclass().statics.push_back(dim.name);
+			getclass().statics.push_back({ dim.name, dim.type });
 		}
 		// define functions
 		for (auto& func : cl.functions) {
 			if (contains(getclass().functions, func.name))
 				error("vclass", "duplicate function: " + func.name);
 			vtype(func.type);
-			getclass().functions.push_back(func.name);
+			getclass().functions.push_back({ func.name, func.type });
 		}
 		classname = "";
 	}
@@ -78,7 +79,7 @@ struct Validate {
 		// Dim
 		else if (auto* dim = get_if<Dim>(&st)) {
 			vtype(dim->type);
-			locals.push_back(dim->name);
+			locals.push_back({ dim->name, dim->type });
 			if (dim->expr)
 				vexpression(dim->expr.value(), dim->type);
 		}
@@ -187,13 +188,18 @@ struct Validate {
 		fprintf(stderr, "[Validate] (%s) Error %s: %s\n", classname.c_str(), type.c_str(), msg.c_str());
 		return errors++, false;
 	}
-	int contains(const vector<string>& vs, const string& str) {
-		for (auto& s : vs)
-			if (str == s)  return true;
+	// int contains(const vector<string>& vs, const string& str) {
+	// 	for (auto& s : vs)
+	// 		if (str == s)  return true;
+	// 	return false;
+	// }
+	int contains(const vector<DimDef>& vdef, const string& str) {
+		for (auto& def : vdef)
+			if (def.name == str)  return true;
 		return false;
 	}
-	Classdef& getclass() { return getclass(classname); }
-	Classdef& getclass(const string& classname) {
+	ClassDef& getclass() { return getclass(classname); }
+	ClassDef& getclass(const string& classname) {
 		if (classes.count(classname))
 			return classes.at(classname);
 		throw runtime_error("[Validate] getclass error '" + classname + "'");
