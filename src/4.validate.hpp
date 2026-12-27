@@ -40,15 +40,16 @@ struct Validate {
 		log(LOG_INFO, "validating class");
 		// define static members
 		for (auto& dim : cl.members) {
-			if (contains(getclass().statics, dim.name))
+			if (getstatic(classname, dim.name))
 				error("vclass", "duplicate static member: " + dim.name);
 			vtype(dim.type);
-			// TODO: dim expr
+			if (dim.expr)
+				vexpression(dim.expr.value(), dim.type);
 			getclass().statics.push_back({ dim.name, dim.type });
 		}
 		// define functions
 		for (auto& func : cl.functions) {
-			if (contains(getclass().functions, func.name))
+			if (getfunction(classname, func.name))
 				error("vclass", "duplicate function: " + func.name);
 			vtype(func.type);
 			getclass().functions.push_back({ func.name, func.type });
@@ -58,16 +59,12 @@ struct Validate {
 
 	void vclassfunc(WizClass& cl) {
 		classname = cl.name;
-		for (auto& func : cl.functions)
-			vfunction(func);
-		classname = "";
-	}
-
-	void vfunction(Func& func) {
-		// TODO: remove
-		locals = {};
-		for (auto& st : func.block)
-			vstatement(st);
+		for (auto& func : cl.functions) {
+			locals = {};
+			for (auto& st : func.block)
+				vstatement(st);
+		}
+		locals = {}, classname = "";
 	}
 	
 	void vstatement(Stmt& st) {
@@ -107,59 +104,6 @@ struct Validate {
 			error("vstatement", format("unknown statement {}", st.index()));
 	}
 
-	// void vexpression_(Expr& ex, const string& type = "*") {
-	// 	// Value
-	// 	if (auto* val = get_if<Val>(&ex)) {
-	// 		string t2;
-	// 		if      (get_if<int   >(val))  t2 = "int";
-	// 		else if (get_if<double>(val))  t2 = "double";
-	// 		else if (get_if<string>(val))  t2 = "string";
-	// 		if (type != "*" && type != t2)
-	// 			error("vexpression", format("expected '{}', got '{}'", type, t2));
-	// 	}
-	// 	// Variable
-	// 	else if (auto* var = get_if<Variable>(&ex))
-	// 		vvariable(*var);
-	// 	// Operator
-	// 	else if (auto* op = get_if<Operator>(&ex)) {
-	// 		if (op->lr.size() != 2)
-	// 			error("vexpression", format("wrong number of operator args ({})", op->lr.size()));
-	// 		else if (op->op == "==") {
-	// 			vexpression(op->lr.at(0), "int");
-	// 			vexpression(op->lr.at(1), "int");
-	// 			op->op += "i";
-	// 		} else if (op->op == "..") {
-	// 			vexpression(op->lr.at(0), "string");
-	// 			vexpression(op->lr.at(1), "string");
-	// 			op->op += "s";
-	// 		} else if (contains({ "+" }, op->op)) {
-	// 			vexpression(op->lr.at(0), "int");
-	// 			vexpression(op->lr.at(1), "int");
-	// 			op->op += "i";
-	// 		} else
-	// 			error("vexpression", format("unknown operator '{}'", op->op));
-	// 	}
-	// 	// Call
-	// 	else if (auto* call = get_if<Call>(&ex)) {
-	// 		// check if function exists
-	// 		if (classes.count(call->classname) && contains(getclass(call->classname).functions, call->name))
-	// 			log(LOG_INFO, format("found function {}.{}() (static)", call->classname, call->name));
-	// 		else if (call->classname == "" && contains(getclass().functions, call->name))
-	// 			log(LOG_INFO, format("found function {}() (static)", call->name)),
-	// 			call->classname = classname;
-	// 		else if (call->classname != "")
-	// 			error("vexpression", format("missing function '{}.{}()'", call->classname, call->name));
-	// 		else
-	// 			error("vexpression", format("missing function '{}'", call->name));
-	// 		// type check (always int for now)
-	// 		if (type != "*" && type != "int")
-	// 			error("vexpression", format("expected '{}', got '{}'", type, "int"));
-	// 	}
-	// 	// unknown
-	// 	else
-	// 		error("vexpression", format("unknown vexpression {}", ex.index()));
-	// }
-
 	string vexpression(Expr& ex, const string& typelist) {
 		auto type = vexpression(ex);
 		// TODO: as list
@@ -180,6 +124,8 @@ struct Validate {
 		else if (auto* var = get_if<Variable>(&ex))
 			return vvariable(*var);
 		// Operator
+		else if (auto* op = get_if<Operator>(&ex))
+			return voperator(*op);
 		// Call
 		else if (auto* call = get_if<Call>(&ex))
 			return vcall(*call);
@@ -212,20 +158,47 @@ struct Validate {
 		}
 	}
 
+	string voperator(Operator& op) {
+		if (op.lr.size() != 2) {
+			error("vexpression", format("wrong number of operator args ({})", op.lr.size()));
+			return "void";
+		} else if (op.op == "==") {
+			vexpression(op.lr.at(0), "int");
+			vexpression(op.lr.at(1), "int");
+			op.op += "i";
+			return "int";
+		} else if (op.op == "..") {
+			vexpression(op.lr.at(0), "string");
+			vexpression(op.lr.at(1), "string");
+			op.op += "s";
+			return "string";
+		} else if (contains({ "+" }, op.op)) {
+			vexpression(op.lr.at(0), "int");
+			vexpression(op.lr.at(1), "int");
+			op.op += "i";
+			return "int";
+		} else {
+			error("vexpression", format("unknown operator '{}'", op.op));
+			return "void";
+		}
+	}
+
 	string vcall(Call& call) {
 		string rtype = "void";
-		if (auto* fn = getfunction(call.classname, call.name))
-			log(LOG_INFO, format("found function {}.{}() (static)", call.classname, call.name)),
-			rtype = fn->type;
-		else if (DimDef* fn; call.classname == "" && (fn = getfunction(classname, call.name)))
-			log(LOG_INFO, format("found function {}() (static)", call.name)),
-			call.classname = classname,
-			rtype = fn->type;
-		else if (call.classname != "")
+		if (auto* fn = getfunction(call.classname, call.name)) {
+			log(LOG_INFO, format("found function {}.{}() (static)", call.classname, call.name));
+			return fn->type;
+		} else if (DimDef* fn; call.classname == "" && (fn = getfunction(classname, call.name))) {
+			log(LOG_INFO, format("found function {}() (static)", call.name));
+			call.classname = classname;
+			return fn->type;
+		} else if (call.classname != "") {
 			error("vexpression", format("missing function '{}.{}()'", call.classname, call.name));
-		else
+			return "void";
+		} else {
 			error("vexpression", format("missing function '{}'", call.name));
-		return rtype;
+			return "void";
+		}
 	}
 
 	void vtype(const string& type) {
@@ -251,11 +224,6 @@ struct Validate {
 	int contains(const vector<string>& vs, const string& str) {
 		for (auto& s : vs)
 			if (str == s)  return true;
-		return false;
-	}
-	int contains(const vector<DimDef>& vdef, const string& str) {
-		for (auto& def : vdef)
-			if (def.name == str)  return true;
 		return false;
 	}
 	ClassDef& getclass() { return getclass(classname); }
