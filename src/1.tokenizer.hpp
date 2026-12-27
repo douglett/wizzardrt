@@ -124,6 +124,7 @@ struct Tokenizer {
 		for (const auto& rule : rulelist)
 			if (rule == "$eof" && eof())
 				presult.push_back(get());
+			// TODO: check keywords
 			else if (rule == "$identifier" && isidentifier(peek()))
 				presult.push_back(get());
 			else if (rule == "$number" && isnumber(peek()))

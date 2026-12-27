@@ -43,6 +43,7 @@ struct Validate {
 			if (contains(getclass().statics, dim.name))
 				error("vclass", "duplicate static member: " + dim.name);
 			vtype(dim.type);
+			// TODO: dim expr
 			getclass().statics.push_back({ dim.name, dim.type });
 		}
 		// define functions
@@ -63,6 +64,7 @@ struct Validate {
 	}
 
 	void vfunction(Func& func) {
+		// TODO: remove
 		locals = {};
 		for (auto& st : func.block)
 			vstatement(st);
@@ -105,57 +107,87 @@ struct Validate {
 			error("vstatement", format("unknown statement {}", st.index()));
 	}
 
-	void vexpression(Expr& ex, const string& type = "*") {
+	// void vexpression_(Expr& ex, const string& type = "*") {
+	// 	// Value
+	// 	if (auto* val = get_if<Val>(&ex)) {
+	// 		string t2;
+	// 		if      (get_if<int   >(val))  t2 = "int";
+	// 		else if (get_if<double>(val))  t2 = "double";
+	// 		else if (get_if<string>(val))  t2 = "string";
+	// 		if (type != "*" && type != t2)
+	// 			error("vexpression", format("expected '{}', got '{}'", type, t2));
+	// 	}
+	// 	// Variable
+	// 	else if (auto* var = get_if<Variable>(&ex))
+	// 		vvariable(*var);
+	// 	// Operator
+	// 	else if (auto* op = get_if<Operator>(&ex)) {
+	// 		if (op->lr.size() != 2)
+	// 			error("vexpression", format("wrong number of operator args ({})", op->lr.size()));
+	// 		else if (op->op == "==") {
+	// 			vexpression(op->lr.at(0), "int");
+	// 			vexpression(op->lr.at(1), "int");
+	// 			op->op += "i";
+	// 		} else if (op->op == "..") {
+	// 			vexpression(op->lr.at(0), "string");
+	// 			vexpression(op->lr.at(1), "string");
+	// 			op->op += "s";
+	// 		} else if (contains({ "+" }, op->op)) {
+	// 			vexpression(op->lr.at(0), "int");
+	// 			vexpression(op->lr.at(1), "int");
+	// 			op->op += "i";
+	// 		} else
+	// 			error("vexpression", format("unknown operator '{}'", op->op));
+	// 	}
+	// 	// Call
+	// 	else if (auto* call = get_if<Call>(&ex)) {
+	// 		// check if function exists
+	// 		if (classes.count(call->classname) && contains(getclass(call->classname).functions, call->name))
+	// 			log(LOG_INFO, format("found function {}.{}() (static)", call->classname, call->name));
+	// 		else if (call->classname == "" && contains(getclass().functions, call->name))
+	// 			log(LOG_INFO, format("found function {}() (static)", call->name)),
+	// 			call->classname = classname;
+	// 		else if (call->classname != "")
+	// 			error("vexpression", format("missing function '{}.{}()'", call->classname, call->name));
+	// 		else
+	// 			error("vexpression", format("missing function '{}'", call->name));
+	// 		// type check (always int for now)
+	// 		if (type != "*" && type != "int")
+	// 			error("vexpression", format("expected '{}', got '{}'", type, "int"));
+	// 	}
+	// 	// unknown
+	// 	else
+	// 		error("vexpression", format("unknown vexpression {}", ex.index()));
+	// }
+
+	string vexpression(Expr& ex, const string& typelist) {
+		auto type = vexpression(ex);
+		// TODO: as list
+		if (type != typelist)
+			error("vexpression-as", format("expected type '{}', got '{}'", typelist, type));
+		return type;
+	}
+
+	string vexpression(Expr& ex) {
 		// Value
 		if (auto* val = get_if<Val>(&ex)) {
-			string t2;
-			if      (get_if<int   >(val))  t2 = "int";
-			else if (get_if<double>(val))  t2 = "double";
-			else if (get_if<string>(val))  t2 = "string";
-			if (type != "*" && type != t2)
-				error("vexpression", format("expected '{}', got '{}'", type, t2));
+			if      (get_if<int   >(val))  return "int";
+			else if (get_if<double>(val))  return "double";
+			else if (get_if<string>(val))  return "string";
+			else    throw runtime_error("[Validate] vexpression value critical error");
 		}
 		// Variable
 		else if (auto* var = get_if<Variable>(&ex))
-			vvariable(*var);
+			return vvariable(*var);
 		// Operator
-		else if (auto* op = get_if<Operator>(&ex)) {
-			if (op->lr.size() != 2)
-				error("vexpression", format("wrong number of operator args ({})", op->lr.size()));
-			else if (op->op == "==") {
-				vexpression(op->lr.at(0), "int");
-				vexpression(op->lr.at(1), "int");
-				op->op += "i";
-			} else if (op->op == "..") {
-				vexpression(op->lr.at(0), "string");
-				vexpression(op->lr.at(1), "string");
-				op->op += "s";
-			} else if (contains({ "+" }, op->op)) {
-				vexpression(op->lr.at(0), "int");
-				vexpression(op->lr.at(1), "int");
-				op->op += "i";
-			} else
-				error("vexpression", format("unknown operator '{}'", op->op));
-		}
 		// Call
-		else if (auto* call = get_if<Call>(&ex)) {
-			// check if function exists
-			if (classes.count(call->classname) && contains(getclass(call->classname).functions, call->name))
-				log(LOG_INFO, format("found function {}.{}() (static)", call->classname, call->name));
-			else if (call->classname == "" && contains(getclass().functions, call->name))
-				log(LOG_INFO, format("found function {}() (static)", call->name)),
-				call->classname = classname;
-			else if (call->classname != "")
-				error("vexpression", format("missing function '{}.{}()'", call->classname, call->name));
-			else
-				error("vexpression", format("missing function '{}'", call->name));
-			// type check (always int for now)
-			if (type != "*" && type != "int")
-				error("vexpression", format("expected '{}', got '{}'", type, "int"));
-		}
+		else if (auto* call = get_if<Call>(&ex))
+			return vcall(*call);
 		// unknown
-		else
+		else {
 			error("vexpression", format("unknown vexpression {}", ex.index()));
+			return "void";
+		}
 	}
 
 	string vvariable(Variable& var) {
@@ -171,11 +203,29 @@ struct Validate {
 			log(LOG_INFO, format("found variable '{}' (static)", var.name));
 			var.classname = classname, var.global = true;
 			return dim->type;
-		} else if (var.classname != "")
+		} else if (var.classname != "") {
 			error("vvariable", format("undefined variable '{}.{}'", var.classname, var.name));
-		else
+			return "void";
+		} else {
 			error("vvariable", format("undefined variable '{}'", var.name));
-		return "void";
+			return "void";
+		}
+	}
+
+	string vcall(Call& call) {
+		string rtype = "void";
+		if (auto* fn = getfunction(call.classname, call.name))
+			log(LOG_INFO, format("found function {}.{}() (static)", call.classname, call.name)),
+			rtype = fn->type;
+		else if (DimDef* fn; call.classname == "" && (fn = getfunction(classname, call.name)))
+			log(LOG_INFO, format("found function {}() (static)", call.name)),
+			call.classname = classname,
+			rtype = fn->type;
+		else if (call.classname != "")
+			error("vexpression", format("missing function '{}.{}()'", call.classname, call.name));
+		else
+			error("vexpression", format("missing function '{}'", call.name));
+		return rtype;
 	}
 
 	void vtype(const string& type) {
@@ -225,6 +275,13 @@ struct Validate {
 		for (auto& dim : locals)
 			if (dim.name == name)
 				return &dim;
+		return NULL;
+	}
+	DimDef* getfunction(const string& classname, const string& name) {
+		if (classes.count(classname))
+			for (auto& fn : classes.at(classname).functions)
+				if (fn.name == name)
+					return &fn;
 		return NULL;
 	}
 };
