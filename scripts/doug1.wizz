@@ -1,18 +1,20 @@
 static class doug1;
 
 int main() {
-	print "You are in a dark room. There are exits north, east, south, and west.";
+	print "You are Doug the adventurer!";
+	print "You are in a dark room. There are doors north, east, south, and west.";
 	print "What will you do?";
-	// string a;
-	// input a;
+
+	string a;
+	input a;
 	// print "You try:", a;
+	print;
 
-	// int i = 10;
-	// if (10) {
-	// 	print "north";
-	// }
+	if (a == "n" || a == "north") {
+		print "You go north.";
+		print "You fall through an hole in the ground stright into a spike pit! You are impaled and die horribly!";
+	}
 
-	int i = "a" == "b";
-	// i = 1 == 1;
-	print i;
+	print;
+	print "The End.";
 }

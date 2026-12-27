@@ -201,10 +201,21 @@ struct Parser {
 
 	int pexpression(Expr& expr, bool require=false) {
 		log(LOG_TRACE, "(trace) prexpression");
-		if      (pcomparison(expr))  return true;
-		// if      (pconcat(expr))      return true;
-		else if (require)            return error("syntax-error", "expected expression");
-		else                         return false;
+		if      (por(expr))  return true;
+		else if (require)    return error("syntax-error", "expected expression");
+		else                 return false;
+	}
+
+	int por(Expr& expr) {
+		log(LOG_TRACE, "(trace) por");
+		if (!pcomparison(expr))  return false;
+		if (accept("| |")) {
+			auto tmp = expr;
+			expr = Operator{ "||", { tmp, Expr() } };
+			auto* op = get_if<Operator>(&expr);
+			por(op->lr.at(1)) || error("por", "error in expression");
+		}
+		return true;
 	}
 
 	int pcomparison(Expr& expr) {

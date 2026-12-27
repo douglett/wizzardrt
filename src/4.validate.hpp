@@ -161,6 +161,11 @@ struct Validate {
 		if (op.lr.size() != 2) {
 			error("vexpression", format("wrong number of operator args ({})", op.lr.size()));
 			return "void";
+		} else if (op.op == "||") {
+			vexpression(op.lr.at(0), "int");
+			vexpression(op.lr.at(1), "int");
+			op.op = "or";
+			return "int";
 		} else if (op.op == "==") {
 			auto type = vexpression(op.lr.at(0), "int string");
 			vexpression(op.lr.at(1), type);
