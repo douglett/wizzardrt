@@ -12,3 +12,7 @@ TODO:
 
 - comparison
 	- compare strings & type checking
+
+- name checking
+	- names can't be keywords or reserved
+	- types can't be keywords

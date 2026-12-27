@@ -78,7 +78,6 @@ struct Tokenizer {
 		return true;
 	}
 	int error(const string& msg) {
-		// errormsg = msg + " (line-" + to_string(tok.linepos()) + " @ '" + tok.peek() + "')";
 		errormsg = msg;
 		if (flag_throwerror)
 			throw runtime_error("[Tokenizer] Error: " + errormsg);
@@ -124,7 +123,6 @@ struct Tokenizer {
 		for (const auto& rule : rulelist)
 			if (rule == "$eof" && eof())
 				presult.push_back(get());
-			// TODO: check keywords
 			else if (rule == "$identifier" && isidentifier(peek()))
 				presult.push_back(get());
 			else if (rule == "$number" && isnumber(peek()))
@@ -204,5 +202,10 @@ struct Tokenizer {
 		for (auto& s : vs)
 			str += (str.length() ? glue : "") + s;
 		return str;
+	}
+	static int vscontains(const vector<string>& vs, const string& str) {
+		for (auto& s : vs)
+			if (s == str)  return true;
+		return false;
 	}
 };

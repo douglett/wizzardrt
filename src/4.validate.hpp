@@ -172,7 +172,7 @@ struct Validate {
 			vexpression(op.lr.at(1), "string");
 			op.op += "s";
 			return "string";
-		} else if (contains({ "+" }, op.op)) {
+		} else if (Tokenizer::vscontains({ "+" }, op.op)) {
 			vexpression(op.lr.at(0), "int");
 			vexpression(op.lr.at(1), "int");
 			op.op += "i";
@@ -220,11 +220,6 @@ struct Validate {
 	int error(const string& type, const string& msg) {
 		fprintf(stderr, "[Validate] (%s) Error %s: %s\n", classname.c_str(), type.c_str(), msg.c_str());
 		return errors++, false;
-	}
-	int contains(const vector<string>& vs, const string& str) {
-		for (auto& s : vs)
-			if (str == s)  return true;
-		return false;
 	}
 	ClassDef& getclass() { return getclass(classname); }
 	ClassDef& getclass(const string& classname) {
