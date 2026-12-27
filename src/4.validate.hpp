@@ -74,7 +74,7 @@ struct Validate {
 		// Print
 		else if (auto* print = get_if<Print>(&st))
 			for (auto& ex : print->arguments)
-				vexpression(ex);
+				vexpression(ex, "int string");
 		// Dim
 		else if (auto* dim = get_if<Dim>(&st)) {
 			vtype(dim->type);
@@ -106,8 +106,7 @@ struct Validate {
 
 	string vexpression(Expr& ex, const string& typelist) {
 		auto type = vexpression(ex);
-		// TODO: as list
-		if (type != typelist)
+		if (!Tokenizer::vscontains(Tokenizer::splitstr(typelist), type))
 			error("vexpression-as", format("expected type '{}', got '{}'", typelist, type));
 		return type;
 	}
@@ -163,9 +162,10 @@ struct Validate {
 			error("vexpression", format("wrong number of operator args ({})", op.lr.size()));
 			return "void";
 		} else if (op.op == "==") {
-			vexpression(op.lr.at(0), "int");
-			vexpression(op.lr.at(1), "int");
-			op.op += "i";
+			auto type = vexpression(op.lr.at(0), "int string");
+			vexpression(op.lr.at(1), type);
+			if      (type == "int"   )  op.op += "i";
+			else if (type == "string")  op.op += "s";
 			return "int";
 		} else if (op.op == "..") {
 			vexpression(op.lr.at(0), "string");
