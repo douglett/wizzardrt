@@ -13,8 +13,15 @@ int main() {
 	if (a == "n" || a == "north") {
 		print "You go north.";
 		print "You fall through an hole in the ground stright into a spike pit! You are impaled and die horribly!";
-	} else if (a == "s") {
+	} else if (a == "s" || a == "south") {
 		print "You go south.";
+		print "You walk into a terrible inferno and burn to death!";
+	} else if (a == "e" || a == "east") {
+		print "You go east.";
+		print "A samurai is here. He chops your head off in one swing!";
+	} else if (a == "w" || a == "west") {
+		print "You go west.";
+		print "An evil cowboy is here. He pulls out his 6-shooter and shoots you dead!";
 	} else {
 		print "You wait around for something...";
 		print "You waited too long and starved to death!";
