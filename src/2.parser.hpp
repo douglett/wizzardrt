@@ -161,13 +161,29 @@ struct Parser {
 			return false;
 		// create object
 		auto& ifst = get<If>( block.emplace_back(If{}) );
-		// parse conditions
-		auto& cond = ifst.conditions.emplace_back(IfCond{});
-		require("(");
-		pexpression(cond.expr);
-		require(")");
-		// parse block
-		pblock(cond.block);
+		// get if-conditions in order
+		int if_start = true;
+		while (true) {
+			if (if_start || accept("else if")) {
+				if_start = false;
+				// parse conditions
+				auto& cond = ifst.conditions.emplace_back(IfCond{});
+				require("(");
+				pexpression(cond.expr);
+				require(")");
+				// parse block
+				pblock(cond.block);
+				continue;
+			} else if (accept("else")) {
+				// parse conditions (else cond is always true)
+				auto& cond = ifst.conditions.emplace_back(IfCond{});
+				cond.expr = Val{1};
+				// parse block
+				pblock(cond.block);
+			}
+			break;
+		}
+		// end-of-ctrl
 		return true;
 	}
 

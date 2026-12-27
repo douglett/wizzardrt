@@ -13,6 +13,11 @@ int main() {
 	if (a == "n" || a == "north") {
 		print "You go north.";
 		print "You fall through an hole in the ground stright into a spike pit! You are impaled and die horribly!";
+	} else if (a == "s") {
+		print "You go south.";
+	} else {
+		print "You wait around for something...";
+		print "You waited too long and starved to death!";
 	}
 
 	print;
