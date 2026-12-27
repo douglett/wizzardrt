@@ -158,21 +158,24 @@ struct Validate {
 			error("vexpression", format("unknown vexpression {}", ex.index()));
 	}
 
-	void vvariable(Variable& var) {
-		if (classes.count(var.classname) && contains(getclass(var.classname).statics, var.name))
-			log(LOG_INFO, format("found variable {}.{} (static)", var.classname, var.name)),
+	string vvariable(Variable& var) {
+		if (auto* dim = getstatic(var.classname, var.name)) {
+			log(LOG_INFO, format("found variable {}.{} (static)", var.classname, var.name));
 			var.global = true;
-		else if (contains(locals, var.name))
-			log(LOG_INFO, format("found variable '{}' (local)", var.name)),
+			return dim->type;
+		} else if (auto* dim = getlocal(var.name)) {
+			log(LOG_INFO, format("found variable '{}' (local)", var.name));
 			var.global = false;
-		else if (var.classname == "" && contains(getclass().statics, var.name))
-			log(LOG_INFO, format("found variable '{}' (static)", var.name)),
-			var.classname = classname,
-			var.global = true;
-		else if (var.classname != "")
+			return dim->type;
+		} else if (DimDef* dim; var.classname == "" && (dim = getstatic(classname, var.name))) {
+			log(LOG_INFO, format("found variable '{}' (static)", var.name));
+			var.classname = classname, var.global = true;
+			return dim->type;
+		} else if (var.classname != "")
 			error("vvariable", format("undefined variable '{}.{}'", var.classname, var.name));
 		else
 			error("vvariable", format("undefined variable '{}'", var.name));
+		return "void";
 	}
 
 	void vtype(const string& type) {
@@ -210,5 +213,18 @@ struct Validate {
 		if (classes.count(classname))
 			return classes.at(classname);
 		throw runtime_error("[Validate] getclass error '" + classname + "'");
+	}
+	DimDef* getstatic(const string& classname, const string& name) {
+		if (classes.count(classname))
+			for (auto& dim : classes.at(classname).statics)
+				if (dim.name == name)
+					return &dim;
+		return NULL;
+	}
+	DimDef* getlocal(const string& name) {
+		for (auto& dim : locals)
+			if (dim.name == name)
+				return &dim;
+		return NULL;
 	}
 };
