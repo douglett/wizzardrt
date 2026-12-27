@@ -100,6 +100,9 @@ struct Validate {
 		// Return
 		else if (auto* ret = get_if<Return>(&st))
 			vexpression(ret->expr, "int");
+		// unknown
+		else
+			error("vstatement", format("unknown statement {}", st.index()));
 	}
 
 	void vexpression(Expr& ex, const string& type = "*") {
@@ -127,11 +130,12 @@ struct Validate {
 				vexpression(op->lr.at(0), "string");
 				vexpression(op->lr.at(1), "string");
 				op->op += "s";
-			} else {
+			} else if (contains({ "+" }, op->op)) {
 				vexpression(op->lr.at(0), "int");
 				vexpression(op->lr.at(1), "int");
 				op->op += "i";
-			}
+			} else
+				error("vexpression", format("unknown operator '{}'", op->op));
 		}
 		// Call
 		else if (auto* call = get_if<Call>(&ex)) {
@@ -149,6 +153,9 @@ struct Validate {
 			if (type != "*" && type != "int")
 				error("vexpression", format("expected '{}', got '{}'", type, "int"));
 		}
+		// unknown
+		else
+			error("vexpression", format("unknown vexpression {}", ex.index()));
 	}
 
 	void vvariable(Variable& var) {
@@ -188,11 +195,11 @@ struct Validate {
 		fprintf(stderr, "[Validate] (%s) Error %s: %s\n", classname.c_str(), type.c_str(), msg.c_str());
 		return errors++, false;
 	}
-	// int contains(const vector<string>& vs, const string& str) {
-	// 	for (auto& s : vs)
-	// 		if (str == s)  return true;
-	// 	return false;
-	// }
+	int contains(const vector<string>& vs, const string& str) {
+		for (auto& s : vs)
+			if (str == s)  return true;
+		return false;
+	}
 	int contains(const vector<DimDef>& vdef, const string& str) {
 		for (auto& def : vdef)
 			if (def.name == str)  return true;
