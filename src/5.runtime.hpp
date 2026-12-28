@@ -46,7 +46,7 @@ struct Runtime {
 				return inst;
 		throw error("getclass", format("missing class '{}'", classname));
 	}
-	Val& setlocal (const string& name, Val& val) {
+	Val& setlocal (const string& name, const Val& val) {
 		auto& dim = frametop().dims[name];
 		if (dim.index() != val.index())
 			throw error("setlocal", "type mismatch");
@@ -94,11 +94,21 @@ struct Runtime {
 		throw error("findfunc", format("missing function AST '{}' :: '{}'", classname, funcname));
 	}
 
-	int call(const string& classname, const string& funcname) {
+	int call(const string& classname, const string& funcname, const vector<Val>& arguments = {}) {
 		// log(LOG_INFO, format("::Call: {}::{}", classname, funcname));
 		auto& func = findfunc(classname, funcname);
 		stackframe.push_back({});
 		int rval = 0;
+		// set arguments as local variables
+		size_t argcount = 0;
+		for (auto& dim : func.arguments) {
+			rdimlocal(dim);
+			// TODO: argument count check?
+			if (argcount < arguments.size())
+				setlocal(dim.name, arguments.at(argcount));
+			argcount++;
+		}
+		// run function body
 		try {
 			for (auto& stmt : func.block)
 				rstmt(stmt);
@@ -107,6 +117,16 @@ struct Runtime {
 		}
 		stackframe.pop_back();
 		return rval;
+	}
+
+	void rdimlocal(const Dim& dim) {
+		auto& local = frametop().dims[dim.name];
+		if      (dim.type == "int"   )  local =  0;
+		else if (dim.type == "string")  local = "";
+		if (dim.expr) {
+			auto val = rexpr(dim.expr.value());
+			setlocal(dim.name, val);
+		}
 	}
 
 	void rstmt(const Stmt& st) {
@@ -132,14 +152,7 @@ struct Runtime {
 		}
 		// Dim
 		else if (dim) {
-			auto& local = frametop().dims[dim->name];
-			if      (dim->type == "int"   )  local =  0;
-			else if (dim->type == "string")  local = "";
-			else    throw error("rstmt::dim_local", "unknown type '" + dim->type + "'");
-			if (dim->expr) {
-				auto val = rexpr(dim->expr.value());
-				setlocal(dim->name, val);
-			}
+			rdimlocal(*dim);
 			return;
 		}
 		// Let
@@ -210,7 +223,10 @@ struct Runtime {
 		}
 		// Call
 		else if (auto* fncall = get_if<Call>(&ex)) {
-			return call(fncall->classname, fncall->name);
+			vector<Val> arguments;
+			for (auto& arg : fncall->arguments)
+				arguments.push_back( rexpr(arg) );
+			return call(fncall->classname, fncall->name, arguments);
 		}
 		throw error("rexpr", "error in type " + to_string(ex.index()));
 	}
