@@ -97,6 +97,12 @@ struct Validate {
 				for (auto& st : cond.block)
 					vstatement(st);
 			}
+		// While
+		else if (auto* whl = get_if<While>(&st)) {
+			vexpression(whl->expr, "int");
+			for (auto& st : whl->block)
+				vstatement(st);
+		}
 		// Return
 		else if (auto* ret = get_if<Return>(&st))
 			vexpression(ret->expr, "int");

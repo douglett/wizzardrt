@@ -6,9 +6,10 @@ int main() {
 	int i = true;
 	print i;
 	
-	// while (true) {
-	// 	getcommand();
-	// }
+	while (true) {
+		getcommand();
+		print "You did:", cmd;
+	}
 }
 
 int getcommand() {

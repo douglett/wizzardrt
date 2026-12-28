@@ -116,6 +116,7 @@ struct Runtime {
 		auto* let  = get_if<Let   >(&st);
 		auto* inp  = get_if<Input >(&st);
 		auto* ifst = get_if<If    >(&st);
+		auto* whl  = get_if<While >(&st);
 		auto* ret  = get_if<Return>(&st);
 		// Expression
 		if (ex) {
@@ -164,6 +165,13 @@ struct Runtime {
 						rstmt(st2);
 					break;
 				}
+			return;
+		}
+		// If block
+		else if (whl) {
+			while (truthy(rexpr(whl->expr)))
+				for (auto& st : whl->block)
+					rstmt(st);
 			return;
 		}
 		// Return

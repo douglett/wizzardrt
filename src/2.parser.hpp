@@ -95,7 +95,7 @@ struct Parser {
 			else if (pprint(block)) ;
 			else if (pinput(block)) ;
 			else if (pif(block)) ;
-			// else if (pwhile(block)) ;
+			else if (pwhile(block)) ;
 			// else if (pbreak(block)) ;
 			else if (preturn(block)) ;
 			else if (pdimlocal(block)) ;
@@ -188,6 +188,21 @@ struct Parser {
 			break;
 		}
 		// end-of-ctrl
+		return true;
+	}
+
+	int pwhile(vector<Stmt>& block) {
+		if (!accept("while"))
+			return false;
+		log(LOG_TRACE, "(trace) pwhile");
+		// create object
+		auto& whl = get<While>( block.emplace_back(While{}) );
+		// parse expression
+		require("(");
+		pexpression(whl.expr, true);
+		require(")");
+		// parse block
+		pblock(whl.block);
 		return true;
 	}
 
