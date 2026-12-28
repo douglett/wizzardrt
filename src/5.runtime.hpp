@@ -103,11 +103,13 @@ struct Runtime {
 		size_t argcount = 0;
 		for (auto& dim : func.arguments) {
 			rdimlocal(dim);
-			// TODO: argument count check?
 			if (argcount < arguments.size())
 				setlocal(dim.name, arguments.at(argcount));
 			argcount++;
 		}
+		// argument count check
+		if (argcount != arguments.size())
+			throw error("call", format("incorrect argument count: expected {}, got {}", argcount, arguments.size()));
 		// run function body
 		try {
 			for (auto& stmt : func.block)

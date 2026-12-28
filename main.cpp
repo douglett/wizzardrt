@@ -49,7 +49,7 @@ void doug1() {
 
 void doug2() {
 	try {
-		loglevel(LOG_TRACE);
+		loglevel(LOG_INFO);
 		printf("Compiling...\n");
 		tokenizer.tokenize("scripts/doug2.wizz");
 		parser.parse();
