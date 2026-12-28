@@ -40,9 +40,9 @@ struct Parser {
 	}
 	
 	int pfunction(vector<Func>& functions) {
-		log(LOG_TRACE, "(trace) pfunction");
 		if (!accept("int $identifier ("))
 			return false;
+		log(LOG_TRACE, "(trace) pfunction");
 		// create object
 		auto& func = functions.emplace_back();
 		func.type  = presult.at(0);
@@ -54,22 +54,26 @@ struct Parser {
 	}
 
 	int pdimstatic(vector<Dim>& members) {
-		log(LOG_TRACE, "(trace) pdimstatic");
-		if (Dim d; pdim(d))
-			return members.push_back(d), true;
+		if (Dim d; pdim(d)) {
+			log(LOG_TRACE, "(trace) pdimstatic");
+			members.push_back(d);
+			return true;
+		}
 		return false;
 	}
 	int pdimlocal(vector<Stmt>& block) {
-		log(LOG_TRACE, "(trace) pdimlocal");
-		if (Dim d; pdim(d))
-			return block.push_back(d), true;
+		if (Dim d; pdim(d)) {
+			log(LOG_TRACE, "(trace) pdimlocal");
+			block.push_back(d);
+			return true;
+		}
 		return false;
 	}
 	
 	int pdim(Dim& dim) {
-		log(LOG_TRACE, "(trace) pdim");
 		if (!accept("$identifier $identifier"))
 			return false;
+		log(LOG_TRACE, "(trace) pdim");
 		// create object
 		dim.type  = presult.at(0);
 		dim.name  = presult.at(1);
@@ -104,9 +108,9 @@ struct Parser {
 	// === Statements ===
 
 	int plet(vector<Stmt>& block) {
-		log(LOG_TRACE, "(trace) passign");
 		if (!accept("$identifier ="))
 			return false;
+		log(LOG_TRACE, "(trace) passign");
 		// create object
 		auto& p   = block.emplace_back(Let{});
 		auto& let = get<Let>(p);
@@ -118,9 +122,9 @@ struct Parser {
 	}
 
 	int pprint(vector<Stmt>& block) {
-		log(LOG_TRACE, "(trace) pprint");
 		if (!accept("print"))
 			return false;
+		log(LOG_TRACE, "(trace) pprint");
 		// create object
 		auto& print = get<Print>( block.emplace_back(Print{}) );
 		// parse expressions
@@ -138,9 +142,9 @@ struct Parser {
 	}
 
 	int pinput(vector<Stmt>& block) {
-		log(LOG_TRACE, "(trace) pinput");
 		if (!accept("input"))
 			return false;
+		log(LOG_TRACE, "(trace) pinput");
 		// create object
 		auto& input = get<Input>( block.emplace_back(Input{}) );
 		// parse variable
@@ -156,9 +160,9 @@ struct Parser {
 	}
 
 	int pif(vector<Stmt>& block) {
-		log(LOG_TRACE, "(trace) pif");
 		if (!accept("if"))
 			return false;
+		log(LOG_TRACE, "(trace) pif");
 		// create object
 		auto& ifst = get<If>( block.emplace_back(If{}) );
 		// get if-conditions in order
@@ -188,9 +192,9 @@ struct Parser {
 	}
 
 	int preturn(vector<Stmt>& block) {
-		log(LOG_TRACE, "(trace) preturn");
 		if (!accept("return"))
 			return false;
+		log(LOG_TRACE, "(trace) preturn");
 		// create object
 		auto& ret = get<Return>( block.emplace_back(Return{}) );
 		// parse expression
@@ -272,7 +276,11 @@ struct Parser {
 
 	int patom(Expr& expr) {
 		log(LOG_TRACE, "(trace) patom");
-		if (accept("$number"))
+		if (accept("true"))
+			return expr = Val{ 1 }, true;
+		else if (accept("false"))
+			return expr = Val{ 0 }, true;
+		else if (accept("$number"))
 			return expr = Val{ stoi(presult.at(0)) }, true;
 		else if (accept("$identifier . $identifier ( )"))
 			return expr = Call{ presult.at(2), presult.at(0) }, true;

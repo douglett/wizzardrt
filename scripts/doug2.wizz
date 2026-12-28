@@ -1,0 +1,17 @@
+static class doug2;
+
+string cmd;
+
+int main() {
+	int i = true;
+	print i;
+	
+	// while (true) {
+	// 	getcommand();
+	// }
+}
+
+int getcommand() {
+	print "What will you do?";
+	input cmd;
+}

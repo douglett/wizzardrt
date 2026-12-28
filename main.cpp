@@ -47,10 +47,28 @@ void doug1() {
 	}
 }
 
+void doug2() {
+	try {
+		loglevel(LOG_TRACE);
+		printf("Compiling...\n");
+		tokenizer.tokenize("scripts/doug2.wizz");
+		parser.parse();
+		validate.all();
+		// Show().all();
+
+		printf("Compile OK. Running...\n");
+		runtime.init();
+		runtime.call("doug2", "main");
+	} catch(exception& e) {
+		cout << e.what() << endl;
+	}
+}
+
 
 int main() {
 	printf("[Program Start]\n");
 
-	parsetest();
+	// parsetest();
 	// doug1();
+	doug2();
 }
