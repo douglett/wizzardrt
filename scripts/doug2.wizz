@@ -16,3 +16,7 @@ int getcommand() {
 	print "What will you do?";
 	input cmd;
 }
+
+int strlen(string s) {
+	return 0;
+}

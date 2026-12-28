@@ -61,6 +61,12 @@ struct Validate {
 		classname = cl.name;
 		for (auto& func : cl.functions) {
 			locals = {};
+			for (auto& dim : func.arguments) {
+				if (getlocal(dim.name))
+					error("vclassfunc", format("duplicate argument ''", dim.name));
+				vtype(dim.type);
+				locals.push_back({ dim.name, dim.type });
+			}
 			for (auto& st : func.block)
 				vstatement(st);
 		}
