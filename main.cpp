@@ -51,6 +51,6 @@ void doug1() {
 int main() {
 	printf("[Program Start]\n");
 
-	// parsetest();
-	doug1();
+	parsetest();
+	// doug1();
 }

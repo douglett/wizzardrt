@@ -83,9 +83,10 @@ struct Validate {
 				vexpression(dim->expr.value(), dim->type);
 		}
 		// Let
-		else if (auto* let = get_if<Let>(&st))
-			vvariable(let->var),
-			vexpression(let->expr);
+		else if (auto* let = get_if<Let>(&st)) {
+			auto type = vvariable(let->var);
+			vexpression(let->expr, type);
+		}
 		// Input
 		else if (auto* input = get_if<Input>(&st))
 			vvariable(input->var);

@@ -29,6 +29,12 @@ int main() {
 	f();
 	test2.f();
 	test3.f();
+
+	// shoud fail
+	// int i;
+	// string s;
+	// i = "asd";
+	// s = 1;
 }
 
 int f() {
