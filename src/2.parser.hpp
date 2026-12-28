@@ -52,8 +52,8 @@ struct Parser {
 		while (!peek(")")) {
 			log(LOG_TRACE, "(trace) pfunction argument");
 			if (!first)  require(",");
-			require("$identifier $identifier");
 			first = false;
+			require("$identifier $identifier");
 			func.arguments.push_back({ presult.at(0), presult.at(1) });
 		}
 		require(")");
@@ -306,12 +306,8 @@ struct Parser {
 			return expr = Val{ 0 }, true;
 		else if (accept("$number"))
 			return expr = Val{ stoi(presult.at(0)) }, true;
-		else if (accept("$identifier . $identifier ( )"))
-			return expr = Call{ presult.at(2), presult.at(0) }, true;
-		else if (accept("$identifier ( )"))
-			return expr = Call{ presult.at(0) }, true;
-		// else if (pcall(expr))
-		// 	return true;
+		else if (pcall(expr))
+			return true;
 		else if (accept("$identifier . $identifier"))
 			return expr = Variable{ presult.at(2), presult.at(0) }, true;
 		else if (accept("$identifier"))
@@ -321,18 +317,27 @@ struct Parser {
 		return false;
 	}
 
-	// int pcall(Expr& expr) {
-	// 	if (!accept("$identifier . $identifier (") && !accept("$identifier ("))
-	// 		return false;
-	// 	log(LOG_TRACE, "(trace) pcall");
-	// 	while (accept("$identifier $identifier")) {
-	// 		log(LOG_TRACE, "(trace) pdim");
-	// 		// create object
-	// 		dim.type  = presult.at(0);
-	// 		dim.name  = presult.at(1);
-	// 	}
-	// 	return true;
-	// }
+	int pcall(Expr& expr) {
+		if (accept("$identifier . $identifier ("))
+			expr = Call{ presult.at(2), presult.at(0) };
+		else if (accept("$identifier ("))
+			expr = Call{ presult.at(0) };
+		else
+			return false;
+		log(LOG_TRACE, "(trace) pcall");
+		// call arguments
+		auto& call = get<Call>(expr);
+		int first = true;
+		while (!peek(")")) {
+			log(LOG_TRACE, "(trace) pcall argument");
+			if (!first)  require(",");
+			first = false;
+			auto& arg = call.arguments.emplace_back(Expr{});
+			pexpression(arg);
+		}
+		require(")");
+		return true;
+	}
 
 	// === Helpers ===
 

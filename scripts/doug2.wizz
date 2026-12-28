@@ -6,10 +6,12 @@ int main() {
 	int i = true;
 	print i;
 	
-	while (true) {
-		getcommand();
-		print "You did:", cmd;
-	}
+	// while (true) {
+	// 	getcommand();
+	// 	print "You did:", cmd;
+	// }
+
+	print square(2);
 }
 
 int getcommand() {
@@ -17,6 +19,6 @@ int getcommand() {
 	input cmd;
 }
 
-int strlen(string s) {
-	return 0;
+int square(int i) {
+	return i + i;
 }

@@ -202,21 +202,22 @@ struct Validate {
 	}
 
 	string vcall(Call& call) {
-		string rtype = "void";
-		if (auto* fn = getfunction(call.classname, call.name)) {
-			log(LOG_INFO, format("found function {}.{}() (static)", call.classname, call.name));
-			return fn->type;
-		} else if (DimDef* fn; call.classname == "" && (fn = getfunction(classname, call.name))) {
-			log(LOG_INFO, format("found function {}() (static)", call.name));
+		if (call.classname == "")
 			call.classname = classname;
-			return fn->type;
-		} else if (call.classname != "") {
-			error("vexpression", format("missing function '{}.{}()'", call.classname, call.name));
-			return "void";
-		} else {
-			error("vexpression", format("missing function '{}'", call.name));
-			return "void";
-		}
+		if (!getfunction(call.classname, call.name))
+			return error("vcall", format("missing function '{}.{}()'", call.classname, call.name)), "void";
+		auto& fn = *getfunction(call.classname, call.name);
+		// argument count
+		// if (call.arguments.length() != fn.arguments.length())
+		// 	return error("vcall", format("incorrect arguments count. expected {}, got {}", fn.arguments.length(), call.arguments.length())), "void";
+		// argument validate && type check
+		// for (size_t i = 0; i < call.arguments.length(); i++) {
+		// 	auto type = vexpression(call.arguments.at(i));
+		// 	auto argtype = fn.arguments.at(i).type;
+		// 	if (argtype != type)
+		// 		error("vcall", format("incorrect type for argument {}: expected {}, got {}", i, argtype, type));
+		// }
+		return fn.type;
 	}
 
 	void vtype(const string& type) {
