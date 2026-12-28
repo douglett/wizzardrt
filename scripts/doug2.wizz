@@ -11,7 +11,7 @@ int main() {
 	// 	print "You did:", cmd;
 	// }
 
-	print square(2);
+	print square(3);
 }
 
 int getcommand() {

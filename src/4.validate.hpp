@@ -4,7 +4,8 @@
 // === Validate code structure & types ===
 struct Validate {
 	struct DimDef   { string name, type; };
-	struct ClassDef { string name; vector<DimDef> statics, functions; };
+	struct FuncDef  { string name, type; vector<DimDef> arguments; };
+	struct ClassDef { string name; vector<DimDef> statics; vector<FuncDef> functions; };
 	const int flag_throwerror = 1;
 	LOG_LEVEL loglevel = LOG_WARNING;
 	map<string, ClassDef> classes;
@@ -52,7 +53,15 @@ struct Validate {
 			if (getfunction(classname, func.name))
 				error("vclass", "duplicate function: " + func.name);
 			vtype(func.type);
-			getclass().functions.push_back({ func.name, func.type });
+			auto& funcdef = getclass().functions.emplace_back(FuncDef{ func.name, func.type });
+			// function arguments
+			for (auto& dim : func.arguments) {
+				for (auto& arg : funcdef.arguments)
+					if (arg.name == dim.name)
+						error("vclass", format("duplicate argument '{}'", dim.name));
+				vtype(dim.type);
+				funcdef.arguments.push_back({ dim.name, dim.type });
+			}
 		}
 		classname = "";
 	}
@@ -61,12 +70,8 @@ struct Validate {
 		classname = cl.name;
 		for (auto& func : cl.functions) {
 			locals = {};
-			for (auto& dim : func.arguments) {
-				if (getlocal(dim.name))
-					error("vclassfunc", format("duplicate argument ''", dim.name));
-				vtype(dim.type);
+			for (auto& dim : func.arguments)
 				locals.push_back({ dim.name, dim.type });
-			}
 			for (auto& st : func.block)
 				vstatement(st);
 		}
@@ -206,18 +211,18 @@ struct Validate {
 			call.classname = classname;
 		if (!getfunction(call.classname, call.name))
 			return error("vcall", format("missing function '{}.{}()'", call.classname, call.name)), "void";
-		auto& fn = *getfunction(call.classname, call.name);
+		auto& funcdef = *getfunction(call.classname, call.name);
 		// argument count
-		// if (call.arguments.length() != fn.arguments.length())
-		// 	return error("vcall", format("incorrect arguments count. expected {}, got {}", fn.arguments.length(), call.arguments.length())), "void";
+		if (call.arguments.size() != funcdef.arguments.size())
+			return error("vcall", format("incorrect arguments count. expected {}, got {}", funcdef.arguments.size(), call.arguments.size())), "void";
 		// argument validate && type check
-		// for (size_t i = 0; i < call.arguments.length(); i++) {
-		// 	auto type = vexpression(call.arguments.at(i));
-		// 	auto argtype = fn.arguments.at(i).type;
-		// 	if (argtype != type)
-		// 		error("vcall", format("incorrect type for argument {}: expected {}, got {}", i, argtype, type));
-		// }
-		return fn.type;
+		for (size_t i = 0; i < call.arguments.size(); i++) {
+			auto type = vexpression(call.arguments.at(i));
+			auto argtype = funcdef.arguments.at(i).type;
+			if (argtype != type)
+				error("vcall", format("incorrect type for argument {}: expected {}, got {}", i, argtype, type));
+		}
+		return funcdef.type;
 	}
 
 	void vtype(const string& type) {
@@ -259,7 +264,7 @@ struct Validate {
 				return &dim;
 		return NULL;
 	}
-	DimDef* getfunction(const string& classname, const string& name) {
+	FuncDef* getfunction(const string& classname, const string& name) {
 		if (classes.count(classname))
 			for (auto& fn : classes.at(classname).functions)
 				if (fn.name == name)
