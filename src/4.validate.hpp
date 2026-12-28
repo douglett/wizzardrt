@@ -195,7 +195,7 @@ struct Validate {
 			vexpression(op.lr.at(1), "string");
 			op.op += "s";
 			return "string";
-		} else if (Tokenizer::vscontains({ "+" }, op.op)) {
+		} else if (Tokenizer::vscontains({ "+", "-", "*", "/" }, op.op)) {
 			vexpression(op.lr.at(0), "int");
 			vexpression(op.lr.at(1), "int");
 			op.op += "i";

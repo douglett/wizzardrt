@@ -214,8 +214,11 @@ struct Runtime {
 			// integers
 			if      (op->op ==  "or")  return truthy(r);
 			else if (op->op == "and")  return truthy(r);
-			else if (op->op ==  "+i")  return get<int>(l)  + get<int>(r);
 			else if (op->op == "==i")  return get<int>(l) == get<int>(r);
+			else if (op->op ==  "+i")  return get<int>(l)  + get<int>(r);
+			else if (op->op ==  "-i")  return get<int>(l)  - get<int>(r);
+			else if (op->op ==  "*i")  return get<int>(l)  * get<int>(r);
+			else if (op->op ==  "/i")  return get<int>(l)  / get<int>(r);
 			// strings
 			else if (op->op == "..s")  return get<string>(l)  + get<string>(r);
 			else if (op->op == "==s")  return get<string>(l) == get<string>(r);

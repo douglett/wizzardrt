@@ -288,12 +288,25 @@ struct Parser {
 
 	int padd(Expr& expr) {
 		log(LOG_TRACE, "(trace) padd");
-		if (!patom(expr))  return false;
+		if (!pmul(expr))  return false;
 		if (accept("+") || accept("-")) {
 			auto tmp = expr;
 			expr = Operator{ tok.presult.at(0), { tmp, Expr() } };
 			auto* op = get_if<Operator>(&expr);
 			padd(op->lr.at(1)) || error("padd", "error in expression");
+		}
+		return true;
+	}
+
+	int pmul(Expr& expr) {
+		log(LOG_TRACE, "(trace) pmul");
+		if (!patom(expr))  return false;
+		if (accept("*") || accept("/")) {
+			auto tmp = expr;
+			expr = Operator{ tok.presult.at(0), { tmp, Expr() } };
+			auto& op = get<Operator>(expr);
+			// auto& op = get<Operator>(expr) = Operator{ tok.presult.at(0), { tmp, Expr() } };
+			pmul(op.lr.at(1)) || error("padd", "error in expression");
 		}
 		return true;
 	}
