@@ -10,11 +10,6 @@ TODO:
 	- types can't be keywords
 	- keyword and reserved validation functions
 
-- boolean
-	- just use int
-	- implement keyword true / false
-	- probably just do in parser
-
 - float
 	- assign to variables
 	- parse and assign floats
@@ -30,11 +25,12 @@ TODO:
 		- default return?
 		- require return paths?
 		- validate call types
-	- arguments
-		- parse args
-		- validate arg count, type
-		- validate call arguments
-		- runtime
+
+- stdlib
+	- inject classes
+	- inject function definitions
+	- inject consts (PI etc)
+		- add consts at all
 
 - arrays
 	- dim array
