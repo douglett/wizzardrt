@@ -1,7 +1,7 @@
 #pragma once
 #include "wizzardrt.hpp"
 
-
+// === Parse AST grammar from tokens ===
 struct Parser {
 	LOG_LEVEL loglevel = LOG_WARNING;
 	Tokenizer& tok;

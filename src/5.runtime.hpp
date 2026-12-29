@@ -96,6 +96,10 @@ struct Runtime {
 
 	int call(const string& classname, const string& funcname, const vector<Val>& arguments = {}) {
 		// log(LOG_INFO, format("::Call: {}::{}", classname, funcname));
+		// check for external library call
+		if (libraries.contains(classname))
+			return libraries.call(classname, funcname, arguments);
+		// call internal function
 		auto& func = findfunc(classname, funcname);
 		stackframe.push_back({});
 		int rval = 0;

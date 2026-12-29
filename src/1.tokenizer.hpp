@@ -1,6 +1,7 @@
 #pragma once
 #include "wizzardrt.hpp"
 
+// === Parse file to list of tokens ===
 struct Tokenizer {
 	struct Tok { string str; int lpos; int hpos; };
 	const Tok TOK_EOF = { "$EOF", -1, -1 };

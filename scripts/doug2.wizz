@@ -14,6 +14,8 @@ int main() {
 	print 10 - 1;
 	print 10 / 3;
 	print square(3);
+
+	print std.strlen("aaaa" .. "bbbb");
 }
 
 int getcommand() {

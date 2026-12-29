@@ -17,6 +17,9 @@ struct Validate {
 	int all() {
 		log(LOG_INFO, "validating all");
 		errors = 0;
+		// validate all libraries
+		for (auto& lib : libraries.libraries)
+			vlibrary(lib);
 		// validate all class member definitions
 		for (auto& cl : wizclass)
 			vclass(cl);
@@ -30,6 +33,31 @@ struct Validate {
 			throw runtime_error(format("[Validate] {} errors found.", errors));
 		else
 			return log(LOG_INFO, format("{} errors found.", errors)), false;
+	}
+
+	void vlibrary(Libraries::LibraryDef& lib) {
+		// duplicate name
+		if (classes.count(lib.name))
+			error("vlibrary", "duplicate library: " + lib.name);
+		classname = lib.name;
+		classes[classname] = { classname };
+		log(LOG_INFO, "validating library");
+		// define functions
+		for (auto& func : lib.functions) {
+			if (getfunction(classname, func.name))
+				error("vlibrary", "duplicate function: " + func.name);
+			vtype(func.type);
+			auto& funcdef = getclass(classname).functions.emplace_back(FuncDef{ func.name, func.type });
+			// function arguments
+			for (auto& dim : func.arguments) {
+				for (auto& arg : funcdef.arguments)
+					if (arg.name == dim.name)
+						error("vlibrary", format("duplicate argument '{}'", dim.name));
+				vtype(dim.type);
+				funcdef.arguments.push_back({ dim.name, dim.type });
+			}
+		}
+		classname = "";
 	}
 
 	void vclass(WizClass& cl) {
