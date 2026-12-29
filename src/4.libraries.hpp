@@ -17,7 +17,7 @@ struct Libraries {
 		return false;
 	}
 
-	int call(const string& classname, const string& funcname, const vector<Val>& arguments) {
+	int call(const string& classname, const string& funcname, const vector<Val>& arguments = {}) {
 		// simple stdlib implementation
 		if (classname == "std" && funcname == "strlen") {
 			string s = get<string>(arguments.at(0));

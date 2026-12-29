@@ -45,12 +45,12 @@ vector<WizClass>  wizclass;
 #include "1.tokenizer.hpp"
 #include "2.parser.hpp"
 #include "3.show.hpp"
-#include "6.libraries.hpp"
+#include "4.libraries.hpp"
 Tokenizer  tokenizer;
 Parser     parser(tokenizer);
 Libraries  libraries;
 
-#include "4.validate.hpp"
-#include "5.runtime.hpp"
+#include "5.validate.hpp"
+#include "6.runtime.hpp"
 Validate   validate;
 Runtime    runtime;

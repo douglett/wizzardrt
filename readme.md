@@ -27,10 +27,10 @@ TODO:
 		- validate call types
 
 - stdlib
-	- inject classes
-	- inject function definitions
-	- inject consts (PI etc)
+	- inject variables and consts (PI etc)
 		- add consts at all
+	- add more functions
+	- better stdlib implementation
 
 - arrays
 	- dim array
