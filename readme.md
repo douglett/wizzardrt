@@ -20,17 +20,20 @@ TODO:
 	- figure out return types
 
 - functions
+	- function types (other than int)
+		- strings
+		- arrays
 	- return
-		- function types (other than int)
 		- default return?
 		- require return paths?
-		- validate call types
+	- validate call types
 
 - stdlib
 	- inject variables and consts (PI etc)
 		- add consts at all
 	- add more functions
 	- better stdlib implementation
+	- std.substr
 
 - arrays
 	- dim array
@@ -38,3 +41,7 @@ TODO:
 		- allow size expression
 		- assignment - brace init?
 			- no, later
+	- access array
+		- array subscript
+		- range check (runtime)
+	- strings as arrays
